@@ -1,0 +1,63 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import SiteLayout from '@layouts/SiteLayout.astro';
+import ProgramHero from '@components/ProgramHero.astro';
+import ContactCard from '@components/ContactCard.astro';
+import { site } from '@data/site';
+
+const program = (await getEntry('programs', 'contact'))!;
+const contacts = (await getCollection('contacts', ({ data }) => data.status === 'published')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const topics = [
+  { title: 'Book a field trip', text: 'Engineer in Training field trips for grades 4–6.', href: `mailto:${site.email.fieldTrips}?subject=${encodeURIComponent('Engineer in Training field trip inquiry')}`, label: site.email.fieldTrips },
+  { title: 'Borrow equipment', text: 'Lending Library loans and the equipment guide.', href: `mailto:${site.email.general}?subject=${encodeURIComponent('Lending Library question')}`, label: site.email.general },
+  { title: 'Engineering Design Challenge', text: 'Team registration, packet, and rules.', href: `mailto:${site.email.general}?subject=${encodeURIComponent('Design Challenge question')}`, label: site.email.general },
+  { title: 'Camps, science fair, internships', text: 'Everything else about student programs.', href: `mailto:${site.email.general}`, label: site.email.general },
+];
+---
+
+<SiteLayout title={program.data.shortTitle ?? program.data.title} description={program.data.description}>
+  <ProgramHero eyebrow="Contact" title="How can we help?" lead="Pick the topic closest to your question and email the person who handles it. We are a small team and reply as quickly as we can." accent={program.data.accent} />
+
+  <section class="section" aria-labelledby="topics-heading">
+    <div class="container">
+      <h2 id="topics-heading">By topic</h2>
+      <div class="grid grid--2">
+        {topics.map((t) => (
+          <div class="card">
+            <h3>{t.title}</h3>
+            <p>{t.text}</p>
+            <p class="copyable"><a href={t.href}>{t.label}</a></p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="team-heading">
+    <div class="container">
+      <h2 id="team-heading">The team</h2>
+      {contacts.length > 0 ? (
+        <div class="grid grid--3">
+          {contacts.map((c) => (
+            <ContactCard contact={c} />
+          ))}
+        </div>
+      ) : (
+        <p>Email <a href={`mailto:${site.email.general}`}>{site.email.general}</a> and we will route your question.</p>
+      )}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="social-heading">
+    <div class="container prose">
+      <h2 id="social-heading">Follow along</h2>
+      <p>
+        <a href={site.social.facebook} rel="noopener">Hoosier Robotics on Facebook</a> shares photos and announcements
+        between newsletters. For dates and registration windows by email, <a href="/newsletter">subscribe to the newsletter</a>.
+      </p>
+    </div>
+  </section>
+</SiteLayout>

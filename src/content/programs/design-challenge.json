@@ -1,0 +1,13 @@
+{
+  "title": "Engineering Design Challenge",
+  "shortTitle": "Design Challenge",
+  "description": "Team competition with separate middle school and high school divisions, a shared design packet, and a spring showcase.",
+  "kind": "program",
+  "group": "students-families",
+  "audience": ["students", "educators"],
+  "href": "/design-challenge",
+  "legacyPath": "/onstruction",
+  "primaryAction": { "label": "See the 2027 challenge", "href": "/design-challenge" },
+  "order": 60,
+  "accent": "purple"
+}

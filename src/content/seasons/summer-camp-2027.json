@@ -1,0 +1,15 @@
+{
+  "program": "summer-camp",
+  "year": 2027,
+  "status": "upcoming",
+  "featured": true,
+  "summary": "Camp details for 2027 are expected in March. Registration runs April 4–10.",
+  "infoReleaseMonth": "2027-03",
+  "events": [],
+  "registrations": [
+    { "status": "upcoming", "opensOn": "2027-04-04", "closesOn": "2027-04-10" }
+  ],
+  "contact": "brandy-frady",
+  "resources": ["summer-camp-album"],
+  "pending": ["session dates", "age or grade bands", "locations", "fees if any", "what to bring", "pickup and drop-off instructions", "registration form"]
+}

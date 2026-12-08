@@ -1,0 +1,18 @@
+{
+  "program": "design-challenge",
+  "year": 2027,
+  "status": "upcoming",
+  "featured": true,
+  "summary": "Challenge information is expected in January 2027, with the competition in April 2027.",
+  "infoReleaseMonth": "2027-01",
+  "events": [
+    { "label": "Competition", "month": "2027-04" }
+  ],
+  "registrations": [
+    { "division": "middle-school", "label": "Register a middle school team", "status": "upcoming" },
+    { "division": "high-school", "label": "Register a high school team", "status": "upcoming" }
+  ],
+  "contact": "brandy-frady",
+  "resources": ["design-challenge-packet-2026"],
+  "pending": ["exact competition date", "registration deadlines", "2027 packet", "current registration forms"]
+}

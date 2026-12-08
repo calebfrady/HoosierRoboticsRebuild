@@ -1,0 +1,74 @@
+---
+import { primaryNav, site } from '@data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div>
+      <p class="site-footer__name">{site.name}</p>
+      <p>{site.tagline}</p>
+      <p>
+        Questions: <a href={`mailto:${site.email.general}`}>{site.email.general}</a>
+      </p>
+      <p>
+        <a href={site.social.facebook} rel="noopener">Hoosier Robotics on Facebook</a>
+      </p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        {primaryNav.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div>
+      <p class="site-footer__name">Educator resource</p>
+      <p>
+        <a href="https://www.navsea.navy.mil/Resources/STEM/Seaworthy-STEM-Curriculum/" rel="noopener">
+          NAVSEA Seaworthy STEM curriculum
+        </a>
+      </p>
+      <p class="site-footer__fine">© {year} {site.name}. Links to forms, documents, and external programs open their owners' sites.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--color-navy);
+    color: #e5e9f3;
+    padding-block: var(--space-7);
+    margin-top: var(--space-8);
+  }
+
+  .site-footer a {
+    color: #fff;
+  }
+
+  .site-footer__grid {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .site-footer__name {
+    font-weight: 800;
+    font-size: var(--text-lg);
+    color: #fff;
+  }
+
+  .site-footer ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .site-footer__fine {
+    font-size: var(--text-sm);
+    color: #b9c3dc;
+  }
+</style>

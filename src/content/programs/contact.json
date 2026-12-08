@@ -1,0 +1,12 @@
+{
+  "title": "Contact the team",
+  "shortTitle": "Contact",
+  "description": "Reach the outreach staff about field trips, equipment loans, competitions, and partnerships.",
+  "kind": "page",
+  "group": "stay-informed",
+  "audience": ["everyone"],
+  "href": "/contact",
+  "primaryAction": { "label": "Contact us", "href": "/contact" },
+  "order": 90,
+  "accent": "blue"
+}

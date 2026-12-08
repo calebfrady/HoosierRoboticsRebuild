@@ -1,0 +1,13 @@
+{
+  "title": "Internships and Scholarships",
+  "shortTitle": "Internships",
+  "description": "In-school and summer internships for high school students, plus the SMART Scholarship for college-bound STEM majors.",
+  "kind": "program",
+  "group": "students-families",
+  "audience": ["students", "families"],
+  "href": "/internships",
+  "legacyPath": "/internships",
+  "primaryAction": { "label": "Explore opportunities", "href": "/internships" },
+  "order": 70,
+  "accent": "green"
+}

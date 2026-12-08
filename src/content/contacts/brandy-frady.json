@@ -1,0 +1,8 @@
+{
+  "name": "Brandy Frady",
+  "email": "hoosierrobotics@gmail.com",
+  "topics": ["Lending Library", "Engineering Design Challenge", "Summer Camp", "Newsletter"],
+  "order": 10,
+  "verified": true,
+  "status": "published"
+}

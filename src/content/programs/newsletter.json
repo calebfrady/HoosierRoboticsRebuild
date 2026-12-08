@@ -1,0 +1,12 @@
+{
+  "title": "Newsletter",
+  "description": "A monthly roundup of program dates, registration windows, and classroom resources.",
+  "kind": "program",
+  "group": "stay-informed",
+  "audience": ["everyone"],
+  "href": "/newsletter",
+  "legacyPath": "/newsletter-website-page",
+  "primaryAction": { "label": "Subscribe", "href": "https://docs.google.com/forms/d/e/1FAIpQLSe8hEd0hYbuZS-6Yz1DQiZZDGBFPBzjwWr9Dqz3H_S7QAAvQA/viewform", "external": true },
+  "order": 80,
+  "accent": "red"
+}

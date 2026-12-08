@@ -1,0 +1,122 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  program: CollectionEntry<'programs'>;
+  /** Optional status line, e.g. the current season's next date. */
+  status?: string;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { program, status, headingLevel = 'h3' } = Astro.props;
+const { title, description, href, primaryAction, accent, kind, art } = program.data;
+const Heading = headingLevel;
+const isExternal = kind === 'resource';
+const cardHref = kind === 'resource' ? primaryAction.href : href;
+---
+
+<article class:list={['program-card', 'card', `accent-${accent}`]}>
+  <div class="program-card__art" aria-hidden={art ? undefined : 'true'}>
+    {art ? <img src={art.src} alt={art.alt} loading="lazy" /> : <span class="program-card__glyph">{title.charAt(0)}</span>}
+  </div>
+  <div class="program-card__body">
+    <Heading class="program-card__title">
+      <a href={cardHref} rel={isExternal ? 'noopener' : undefined}>
+        {title}
+        {isExternal && <span class="visually-hidden"> (external site)</span>}
+      </a>
+    </Heading>
+    {status && <p class="program-card__status">{status}</p>}
+    <p class="program-card__description">{description}</p>
+    <p class="program-card__action" aria-hidden="true">{kind === 'resource' ? primaryAction.label : `Go to ${title}`} →</p>
+  </div>
+</article>
+
+<style>
+  .program-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    border-top: 6px solid var(--accent);
+    transition: transform 150ms ease, box-shadow 150ms ease;
+  }
+
+  .program-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgb(20 33 61 / 0.1), 0 14px 32px rgb(20 33 61 / 0.14);
+  }
+
+  .program-card:focus-within {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .program-card__art {
+    background: var(--accent-soft);
+    min-height: 7rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .program-card__art img {
+    width: 100%;
+    height: 10rem;
+    object-fit: cover;
+  }
+
+  .program-card__glyph {
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--accent);
+    opacity: 0.9;
+  }
+
+  .program-card__body {
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .program-card__title {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-2);
+  }
+
+  /* Make the whole card the click target while keeping one real link. */
+  .program-card__title a {
+    color: var(--color-navy);
+    text-decoration: none;
+  }
+
+  .program-card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .program-card__title a:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .program-card__status {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: var(--space-2);
+  }
+
+  .program-card__description {
+    color: var(--color-muted);
+    flex: 1;
+  }
+
+  .program-card__action {
+    margin: 0;
+    font-weight: 700;
+    color: var(--accent);
+  }
+</style>

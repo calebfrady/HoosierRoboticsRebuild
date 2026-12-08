@@ -1,0 +1,178 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '@layouts/SiteLayout.astro';
+import ProgramCard from '@components/ProgramCard.astro';
+import { audienceGroups, site } from '@data/site';
+import { describeEvent, describeRegistration, featuredSeason } from '@lib/seasons';
+import { formatMonth } from '@lib/dates';
+
+const programs = (await getCollection('programs', ({ data }) => data.status === 'published')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const seasons = await getCollection('seasons');
+
+/** One short status line per program, sourced only from active season records. */
+function statusFor(programId: string): string | undefined {
+  const season = featuredSeason(seasons, programId);
+  if (!season || season.data.status === 'archived' || season.data.status === 'completed') return undefined;
+  const openReg = season.data.registrations.find((r) => r.status === 'open');
+  if (openReg) return `${season.data.year}: registration open`;
+  const dated = season.data.events.find((e) => e.date || e.startDate);
+  if (dated) return `${dated.label}: ${describeEvent(dated)}`;
+  const reg = season.data.registrations.find((r) => r.opensOn);
+  if (reg) return describeRegistration(reg);
+  if (season.data.infoReleaseMonth) return `${season.data.year} details coming ${formatMonth(season.data.infoReleaseMonth)}`;
+  return undefined;
+}
+
+const opportunities = programs
+  .map((p) => ({ program: p, status: statusFor(p.id) }))
+  .filter((o): o is { program: (typeof programs)[number]; status: string } => Boolean(o.status));
+---
+
+<SiteLayout title={site.name} titleIsSiteName>
+  <section class="home-hero">
+    <div class="container home-hero__inner">
+      <div>
+        <p class="eyebrow">{site.tagline}</p>
+        <h1>Hands-on engineering for Indiana classrooms, camps, and competitions</h1>
+        <p class="lead">
+          Educators can borrow equipment and book an Engineer in Training field trip. Students and families can find
+          summer camp, the science fair, the Engineering Design Challenge, and internships.
+        </p>
+        <div class="button-row">
+          <a class="button" href="/lending-library">Borrow equipment</a>
+          <a class="button button--secondary" href="/field-trips">Book a field trip</a>
+          <a class="button button--secondary" href="/contact">Contact the team</a>
+        </div>
+      </div>
+      <ul class="home-hero__shortcuts" aria-label="Quick links">
+        <li><a href="/summer-camp">Summer camp</a></li>
+        <li><a href="/science-fair">Science fair</a></li>
+        <li><a href="/design-challenge">Design challenge</a></li>
+        <li><a href="/internships">Internships</a></li>
+        <li><a href="/newsletter">Newsletter</a></li>
+      </ul>
+    </div>
+  </section>
+
+  {opportunities.length > 0 && (
+    <section class="section section--tight section--alt" aria-labelledby="current-heading">
+      <div class="container">
+        <h2 id="current-heading" class="section__heading">Coming up</h2>
+        <ul class="opportunities">
+          {opportunities.map(({ program, status }) => (
+            <li>
+              <a href={program.data.href}>{program.data.title}</a>
+              <span>{status}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="programs-heading">
+    <div class="container">
+      <h2 id="programs-heading" class="visually-hidden">Programs and resources</h2>
+      {audienceGroups.map((group) => {
+        const cards = programs.filter((p) => p.data.group === group.id);
+        if (cards.length === 0) return null;
+        return (
+          <div class="program-group">
+            <div class="section__heading">
+              <h3 class="program-group__title">{group.title}</h3>
+              <p>{group.lead}</p>
+            </div>
+            <div class="grid">
+              {cards.map((program) => (
+                <ProgramCard program={program} status={statusFor(program.id)} />
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .home-hero {
+    background:
+      radial-gradient(circle at 85% 15%, rgb(255 194 51 / 0.35), transparent 35%),
+      radial-gradient(circle at 10% 90%, rgb(14 159 142 / 0.25), transparent 40%),
+      var(--color-surface-alt);
+    border-bottom: 1px solid var(--color-line);
+    padding-block: var(--space-8);
+  }
+
+  .home-hero__inner {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  .home-hero__shortcuts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .home-hero__shortcuts a {
+    display: block;
+    padding: var(--space-3) var(--space-4);
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--color-navy);
+  }
+
+  .home-hero__shortcuts a:hover {
+    border-color: var(--color-blue);
+  }
+
+  @media (min-width: 56rem) {
+    .home-hero__inner {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 1.2fr);
+    }
+  }
+
+  .opportunities {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .opportunities li {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    background: #fff;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-line);
+    max-width: none;
+  }
+
+  .opportunities a {
+    font-weight: 700;
+  }
+
+  .opportunities span {
+    color: var(--color-muted);
+  }
+
+  .program-group + .program-group {
+    margin-top: var(--space-7);
+  }
+
+  .program-group__title {
+    font-size: var(--text-2xl);
+  }
+</style>

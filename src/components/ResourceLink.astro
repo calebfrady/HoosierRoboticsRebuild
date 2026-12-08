@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  resource: CollectionEntry<'resources'>;
+  as?: 'button' | 'link';
+}
+
+const { resource, as = 'link' } = Astro.props;
+const { title, url, type, description, status } = resource.data;
+const typeLabels: Record<typeof type, string> = {
+  catalog: 'Catalog',
+  pdf: 'PDF',
+  form: 'Form',
+  album: 'Photo album',
+  external: 'External site',
+  social: 'Social',
+  email: 'Email',
+};
+const isMail = url.startsWith('mailto:');
+---
+
+<div class="resource-link">
+  <a class:list={as === 'button' ? ['button', 'button--secondary'] : undefined} href={url} rel={isMail ? undefined : 'noopener'}>
+    {title}
+    <span class="resource-link__type">({typeLabels[type]}{status === 'historical' ? ', archived' : ''})</span>
+  </a>
+  {description && <p class="resource-link__description">{description}</p>}
+</div>
+
+<style>
+  .resource-link__type {
+    font-weight: 400;
+    color: var(--color-muted);
+    margin-left: 0.25em;
+  }
+
+  .button .resource-link__type {
+    color: inherit;
+    opacity: 0.8;
+  }
+
+  .resource-link__description {
+    margin: var(--space-1) 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+</style>

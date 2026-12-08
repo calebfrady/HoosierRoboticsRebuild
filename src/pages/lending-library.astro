@@ -1,0 +1,80 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import SiteLayout from '@layouts/SiteLayout.astro';
+import ProgramHero from '@components/ProgramHero.astro';
+import ResourceLink from '@components/ResourceLink.astro';
+import { site } from '@data/site';
+
+const program = (await getEntry('programs', 'lending-library'))!;
+const catalog = (await getEntry('resources', 'lending-catalog'))!;
+const guide = (await getEntry('resources', 'lending-equipment-guide'))!;
+const seaworthy = (await getEntry('programs', 'seaworthy-stem'))!;
+const contacts = (await getCollection('contacts', ({ data }) => data.status === 'published' && data.topics.includes('Lending Library'))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<SiteLayout title={program.data.title} description={program.data.description}>
+  <ProgramHero eyebrow="For educators" title={program.data.title} lead={program.data.description} accent={program.data.accent}>
+    <div class="button-row" slot="actions">
+      <a class="button" href={catalog.data.url} rel="noopener">Browse the catalog<span class="visually-hidden"> (external site)</span></a>
+      <a class="button button--secondary" href={guide.data.url} rel="noopener">Open the grade-level guide (PDF)</a>
+    </div>
+  </ProgramHero>
+
+  <section class="section" aria-labelledby="how-heading">
+    <div class="container prose">
+      <h2 id="how-heading">How the Lending Library works</h2>
+      <p>
+        The Lending Library is a shared collection of robotics kits, coding tools, sensors, and engineering materials
+        that educators can check out for their classrooms. Browse what is available in the catalog, request the items
+        you want, and return them when your unit wraps up.
+      </p>
+      <ol>
+        <li>Search the catalog for kits by grade band or topic.</li>
+        <li>Place a request through the catalog for the dates you need.</li>
+        <li>Coordinate pickup or delivery and return with the team.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="guide-heading">
+    <div class="container">
+      <h2 id="guide-heading">Grade-level equipment guide</h2>
+      <p class="lead">Not sure where to start? The guide suggests materials by grade band and points you to matching catalog entries.</p>
+      <div class="grid grid--2">
+        <div class="card">
+          <h3>Suggested materials</h3>
+          <ResourceLink resource={guide} as="button" />
+        </div>
+        <div class="card">
+          <h3>Catalog</h3>
+          <ResourceLink resource={catalog} as="button" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="logistics-heading">
+    <div class="container prose">
+      <h2 id="logistics-heading">Borrowing logistics</h2>
+      <p>
+        Loan length, pickup and delivery options, eligible schools, and return steps are confirmed with you when you
+        request an item. Email the team with your school, grade level, and preferred dates and we will help you plan.
+      </p>
+      <p>Pair a loan with the free <a href={seaworthy.data.href} rel="noopener">Seaworthy STEM curriculum</a> from NAVSEA for ready-made lesson plans.</p>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="contact-heading">
+    <div class="container">
+      <h2 id="contact-heading">Questions</h2>
+      <p class="copyable">
+        Email <a href={`mailto:${site.email.general}?subject=Lending%20Library%20question`}>{site.email.general}</a>
+      </p>
+      {contacts.length > 0 && (
+        <p>Your contact: {contacts.map((c) => c.data.name).join(', ')}. See the <a href="/contact">contact page</a> for the full team.</p>
+      )}
+    </div>
+  </section>
+</SiteLayout>

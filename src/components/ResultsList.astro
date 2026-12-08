@@ -1,0 +1,81 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  results: CollectionEntry<'results'>[];
+  year: number;
+  eventName: string;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { results, year, eventName, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const divisions = [
+  { id: 'middle-school', title: 'Middle school' },
+  { id: 'high-school', title: 'High school' },
+] as const;
+const ordinal = (n: number) => (n === 1 ? '1st place' : n === 2 ? '2nd place' : '3rd place');
+const published = results.filter((r) => r.data.year === year && r.data.status === 'published');
+---
+
+<section class="results" aria-labelledby={`results-${year}`}>
+  <Heading id={`results-${year}`}>{`${year} ${eventName} results`}</Heading>
+  {published.length === 0 ? (
+    <p>Results for {year} have not been published yet.</p>
+  ) : (
+    <div class="grid grid--2">
+      {divisions.map((division) => {
+        const rows = published
+          .filter((r) => r.data.division === division.id)
+          .sort((a, b) => a.data.placement - b.data.placement);
+        if (rows.length === 0) return null;
+        return (
+          <div class="card">
+            <h4>{division.title}</h4>
+            <ol class="results__list">
+              {rows.map((r) => (
+                <li>
+                  <span class="results__place">{ordinal(r.data.placement)}</span>
+                  <span class="results__name">{r.data.name}</span>
+                  <span class="results__school">{r.data.school}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        );
+      })}
+    </div>
+  )}
+</section>
+
+<style>
+  .results__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .results__list li {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .results__place {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-teal);
+  }
+
+  .results__name {
+    font-weight: 700;
+    color: var(--color-navy);
+  }
+
+  .results__school {
+    color: var(--color-muted);
+  }
+</style>

@@ -1,0 +1,13 @@
+{
+  "title": "NSWC Crane Science Fair",
+  "shortTitle": "Science Fair",
+  "description": "A regional science fair for middle and high school students, judged by Crane scientists and engineers.",
+  "kind": "program",
+  "group": "students-families",
+  "audience": ["students", "families", "educators"],
+  "href": "/science-fair",
+  "legacyPath": "/nswc-crane-science-fair-2026-website",
+  "primaryAction": { "label": "See the 2027 fair", "href": "/science-fair" },
+  "order": 50,
+  "accent": "blue"
+}

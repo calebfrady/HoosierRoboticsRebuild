@@ -1,0 +1,61 @@
+---
+import type { Season } from '@lib/seasons';
+import { describeEvent, eventDateTime } from '@lib/seasons';
+import { formatDate, formatMonth } from '@lib/dates';
+
+interface Props {
+  season: Season;
+  heading?: string;
+  /** Use h2 when the block sits in the hero, before any other h2. */
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { season, heading = 'Key dates', headingLevel = 'h2' } = Astro.props;
+const Heading = headingLevel;
+const { events, infoReleaseMonth, infoReleaseDate, location } = season.data;
+const infoRelease = infoReleaseDate ? formatDate(infoReleaseDate) : infoReleaseMonth ? formatMonth(infoReleaseMonth) : undefined;
+---
+
+<div class="event-dates card">
+  <Heading class="event-dates__heading">{heading}</Heading>
+  <dl class="definition-list">
+    {infoRelease && (
+      <>
+        <dt>Details announced</dt>
+        <dd>
+          <time datetime={infoReleaseDate ?? infoReleaseMonth}>{infoRelease}</time>
+        </dd>
+      </>
+    )}
+    {events.map((ev) => (
+      <>
+        <dt>{ev.label}</dt>
+        <dd>
+          {eventDateTime(ev) ? <time datetime={eventDateTime(ev)}>{describeEvent(ev)}</time> : describeEvent(ev)}
+          {ev.timeNote && <span class="event-dates__note"> · {ev.timeNote}</span>}
+        </dd>
+      </>
+    ))}
+    {location && (
+      <>
+        <dt>Location</dt>
+        <dd>{location}</dd>
+      </>
+    )}
+  </dl>
+  <slot />
+</div>
+
+<style>
+  .event-dates dl {
+    margin-bottom: 0;
+  }
+
+  .event-dates__heading {
+    font-size: var(--text-xl);
+  }
+
+  .event-dates__note {
+    color: var(--color-muted);
+  }
+</style>

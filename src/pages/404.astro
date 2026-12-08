@@ -1,0 +1,23 @@
+---
+import SiteLayout from '@layouts/SiteLayout.astro';
+import { primaryNav } from '@data/site';
+---
+
+<SiteLayout title="Page not found" description="The page you were looking for has moved or does not exist.">
+  <section class="section">
+    <div class="container prose">
+      <p class="eyebrow">Error 404</p>
+      <h1>We could not find that page</h1>
+      <p>
+        The address may have changed when the site moved. Older links from newsletters or school materials may point
+        to pages that now live at a new address. Try one of these:
+      </p>
+      <ul>
+        {primaryNav.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+      <p><a class="button" href="/">Back to the homepage</a></p>
+    </div>
+  </section>
+</SiteLayout>

@@ -1,0 +1,70 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import SiteLayout from '@layouts/SiteLayout.astro';
+import ProgramHero from '@components/ProgramHero.astro';
+import EventDates from '@components/EventDates.astro';
+import RegistrationAction from '@components/RegistrationAction.astro';
+import ResultsList from '@components/ResultsList.astro';
+import { featuredSeason, seasonStatusLabels } from '@lib/seasons';
+import { site } from '@data/site';
+
+const program = (await getEntry('programs', 'science-fair'))!;
+const seasons = await getCollection('seasons');
+const season = featuredSeason(seasons, 'science-fair')!;
+const results = await getCollection('results', ({ data }) => data.program.id === 'science-fair');
+const archiveYears = [...new Set(results.filter((r) => r.data.status === 'published').map((r) => r.data.year))]
+  .filter((y) => y !== season.data.year)
+  .sort((a, b) => b - a);
+const submission = season.data.registrations[0];
+---
+
+<SiteLayout title={`${program.data.title} ${season.data.year}`} description={program.data.description}>
+  <ProgramHero eyebrow={`${season.data.year} · ${seasonStatusLabels[season.data.status]}`} title={`${program.data.title} ${season.data.year}`} lead={season.data.summary} accent={program.data.accent}>
+    <div class="button-row" slot="actions">
+      <a class="button button--secondary" href="#submissions">Submission status</a>
+      <a class="button button--secondary" href="#results-2026">Past winners</a>
+    </div>
+    <EventDates slot="aside" season={season} />
+  </ProgramHero>
+
+  <section id="submissions" class="section" aria-labelledby="submissions-heading">
+    <div class="container">
+      <h2 id="submissions-heading">Submissions</h2>
+      <div class="card">
+        {submission ? <RegistrationAction registration={submission} verb="Submit a project" /> : <p>Submission details will be announced.</p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="eligibility-heading">
+    <div class="container prose">
+      <h2 id="eligibility-heading">Who can enter</h2>
+      <p>
+        The fair has middle school and high school divisions judged by NSWC Crane scientists and engineers. Participant
+        rules, the judging rubric, location, and the day's schedule are published with the submission guidelines.
+      </p>
+      <p>
+        Teachers and parents with questions can email
+        <a href={`mailto:${site.email.general}?subject=Science%20fair%20question`}>{site.email.general}</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="guidelines-heading">
+    <div class="container prose">
+      <h2 id="guidelines-heading">Guidelines and resources</h2>
+      <p>Submission guidelines, project templates, and the entry form for {season.data.year} will be linked here when they are released.</p>
+    </div>
+  </section>
+
+  {archiveYears.length > 0 && (
+    <section class="section section--alt" aria-labelledby="archive-heading">
+      <div class="container">
+        <h2 id="archive-heading">Past results</h2>
+        {archiveYears.map((year) => (
+          <ResultsList results={results} year={year} eventName="Science Fair" />
+        ))}
+      </div>
+    </section>
+  )}
+</SiteLayout>

@@ -1,0 +1,187 @@
+---
+import { primaryNav, site } from '@data/site';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const normalize = (p: string) => p.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const current = normalize(currentPath);
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label={`${site.name} home`}>
+      <img src="/favicon.svg" alt="" width="40" height="40" />
+      <span class="brand__text">
+        <span class="brand__name">{site.name}</span>
+        <span class="brand__tagline">{site.tagline}</span>
+      </span>
+    </a>
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="primary-nav"
+      data-nav-toggle
+    >
+      <span class="nav-toggle__bars" aria-hidden="true"></span>
+      <span>Menu</span>
+    </button>
+    <nav id="primary-nav" class="primary-nav" aria-label="Primary" data-nav>
+      <ul>
+        {
+          primaryNav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  if (toggle && nav) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+      toggle.querySelector('span:last-child')!.textContent = open ? 'Close' : 'Menu';
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    background: var(--color-navy);
+    color: #fff;
+    position: relative;
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .brand__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .brand__name {
+    font-weight: 800;
+    font-size: 1.2rem;
+  }
+
+  .brand__tagline {
+    font-size: 0.8rem;
+    color: #c9d3ea;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: transparent;
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    padding: 0.45rem 0.9rem;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .nav-toggle__bars {
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
+  }
+
+  .primary-nav {
+    flex-basis: 100%;
+    display: none;
+  }
+
+  .primary-nav.is-open {
+    display: block;
+  }
+
+  .primary-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-2) 0 var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .primary-nav a {
+    display: block;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .primary-nav a:hover {
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+  }
+
+  .primary-nav a[aria-current='page'] {
+    background: var(--color-yellow);
+    color: var(--color-navy);
+  }
+
+  @media (min-width: 64rem) {
+    .nav-toggle {
+      display: none;
+    }
+
+    .primary-nav {
+      display: block;
+      flex-basis: auto;
+    }
+
+    .primary-nav ul {
+      flex-direction: row;
+      flex-wrap: wrap;
+      padding: 0;
+      gap: var(--space-1);
+    }
+
+    .primary-nav a {
+      padding: 0.5rem 0.7rem;
+      font-size: 0.95rem;
+    }
+  }
+</style>

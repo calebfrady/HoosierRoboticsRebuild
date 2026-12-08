@@ -1,0 +1,25 @@
+{
+  "name": "hoosier-robotics-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Public STEM outreach site for Hoosier Robotics (NSWC Crane K-12 outreach).",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/validate-content.mjs && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "validate": "node scripts/validate-content.mjs",
+    "astro": "astro",
+    "test": "npm run validate && npm run check && npm run build"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@astrojs/sitemap": "^3.6.0",
+    "astro": "^7.4.14",
+    "typescript": "^5.9.3"
+  }
+}

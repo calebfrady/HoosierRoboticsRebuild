@@ -1,0 +1,12 @@
+{
+  "title": "Lending Library",
+  "description": "Borrow robotics kits, sensors, and classroom STEM equipment at no cost to your school.",
+  "kind": "program",
+  "group": "educators",
+  "audience": ["educators"],
+  "href": "/lending-library",
+  "legacyPath": "/lending-library-website-page",
+  "primaryAction": { "label": "Browse the catalog", "href": "https://www.cranelendinglibrary.org/", "external": true },
+  "order": 10,
+  "accent": "teal"
+}

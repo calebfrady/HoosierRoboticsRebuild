@@ -1,0 +1,13 @@
+{
+  "program": "design-challenge",
+  "year": 2026,
+  "status": "archived",
+  "events": [
+    { "label": "Competition", "date": "2026-04-02" }
+  ],
+  "registrations": [
+    { "division": "middle-school", "status": "closed" },
+    { "division": "high-school", "status": "closed" }
+  ],
+  "resources": ["design-challenge-packet-2026", "design-challenge-form-ms-2026", "design-challenge-form-hs-2026"]
+}

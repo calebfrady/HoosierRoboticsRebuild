@@ -1,0 +1,52 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  accent?: 'blue' | 'orange' | 'teal' | 'yellow' | 'green' | 'purple' | 'red' | 'navy';
+}
+
+const { eyebrow, title, lead, accent = 'blue' } = Astro.props;
+---
+
+<section class:list={['hero', `accent-${accent}`]}>
+  <div class="container hero__inner">
+    <div class="hero__text">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h1>{title}</h1>
+      {lead && <p class="lead">{lead}</p>}
+      <slot name="actions" />
+    </div>
+    <div class="hero__aside">
+      <slot name="aside" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    background: linear-gradient(135deg, var(--accent-soft), #fff 70%);
+    border-bottom: 1px solid var(--color-line);
+    padding-block: var(--space-7);
+  }
+
+  .hero__inner {
+    display: grid;
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .hero .eyebrow {
+    color: var(--accent);
+  }
+
+  .hero__aside:empty {
+    display: none;
+  }
+
+  @media (min-width: 56rem) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+  }
+</style>

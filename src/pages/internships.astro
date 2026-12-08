@@ -1,0 +1,105 @@
+---
+import { getEntry } from 'astro:content';
+import SiteLayout from '@layouts/SiteLayout.astro';
+import ProgramHero from '@components/ProgramHero.astro';
+import ResourceLink from '@components/ResourceLink.astro';
+import { site } from '@data/site';
+
+const program = (await getEntry('programs', 'internships'))!;
+const localApp = (await getEntry('resources', 'internship-in-school-application'))!;
+const seap = (await getEntry('resources', 'seap-navalstem'))!;
+const seapInfo = (await getEntry('resources', 'seap-onr'))!;
+const smart = (await getEntry('resources', 'smart-scholarship'))!;
+
+const opportunities = [
+  {
+    id: 'in-school',
+    title: 'In-school high school internship',
+    audience: 'High school students',
+    duration: 'One semester',
+    kind: 'Local program',
+    description: 'A semester-long STEM career experience during the school day, coordinated by Hoosier Robotics with your school.',
+    actions: [localApp],
+  },
+  {
+    id: 'summer',
+    title: 'High school summer internship (SEAP)',
+    audience: 'High school students',
+    duration: 'Eight weeks in summer',
+    kind: 'External program',
+    description: 'Eight weeks learning from Crane personnel in a lab setting through the Navy’s Science and Engineering Apprenticeship Program.',
+    actions: [seap, seapInfo],
+  },
+  {
+    id: 'smart',
+    title: 'SMART Scholarship',
+    audience: 'College-bound and current STEM students',
+    duration: 'Through degree completion',
+    kind: 'External program',
+    description: 'Tuition, a stipend, summer internships, and civilian employment with the Department of Defense after graduation.',
+    actions: [smart],
+  },
+];
+---
+
+<SiteLayout title={program.data.title} description={program.data.description}>
+  <ProgramHero eyebrow="For students" title={program.data.title} lead="Get paid experience alongside Crane engineers and scientists, from a semester in high school to a scholarship that carries through college." accent={program.data.accent} />
+
+  <section class="section" aria-labelledby="opportunities-heading">
+    <div class="container">
+      <h2 id="opportunities-heading">Opportunities</h2>
+      <p class="lead">Application dates are published by each program. Check the linked site for the current cycle.</p>
+      <div class="grid grid--3">
+        {opportunities.map((o) => (
+          <article class="card opportunity" id={o.id}>
+            <p class="eyebrow">{o.kind}</p>
+            <h3>{o.title}</h3>
+            <dl class="definition-list opportunity__meta">
+              <dt>For</dt>
+              <dd>{o.audience}</dd>
+              <dt>Length</dt>
+              <dd>{o.duration}</dd>
+            </dl>
+            <p>{o.description}</p>
+            <div class="opportunity__actions">
+              {o.actions.map((r, i) => (
+                <ResourceLink resource={r} as={i === 0 ? 'button' : 'link'} />
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="questions-heading">
+    <div class="container prose">
+      <h2 id="questions-heading">Questions</h2>
+      <p>
+        Not sure which path fits? Email <a href={`mailto:${site.email.general}?subject=Internship%20question`}>{site.email.general}</a>
+        and the team will point you in the right direction.
+      </p>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .opportunity {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .opportunity__meta {
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-3);
+  }
+
+  .opportunity p:last-of-type {
+    flex: 1;
+  }
+
+  .opportunity__actions {
+    display: grid;
+    gap: var(--space-3);
+  }
+</style>

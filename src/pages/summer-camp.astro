@@ -1,0 +1,77 @@
+---
+import { getCollection, getEntries, getEntry } from 'astro:content';
+import SiteLayout from '@layouts/SiteLayout.astro';
+import ProgramHero from '@components/ProgramHero.astro';
+import EventDates from '@components/EventDates.astro';
+import RegistrationAction from '@components/RegistrationAction.astro';
+import ResourceLink from '@components/ResourceLink.astro';
+import { featuredSeason, seasonStatusLabels } from '@lib/seasons';
+import { formatMonth } from '@lib/dates';
+import { site } from '@data/site';
+
+const program = (await getEntry('programs', 'summer-camp'))!;
+const seasons = await getCollection('seasons');
+const season = featuredSeason(seasons, 'summer-camp')!;
+const resources = await getEntries(season.data.resources);
+const album = resources.find((r) => r.data.type === 'album');
+const registration = season.data.registrations[0];
+---
+
+<SiteLayout title={`${program.data.title} ${season.data.year}`} description={program.data.description}>
+  <ProgramHero eyebrow={`${season.data.year} season · ${seasonStatusLabels[season.data.status]}`} title={`Summer Camp ${season.data.year}`} lead={season.data.summary} accent={program.data.accent}>
+    <div class="button-row" slot="actions">
+      <a class="button button--secondary" href="#registration">Registration status</a>
+      <a class="button button--secondary" href="/newsletter">Get the announcement by newsletter</a>
+    </div>
+    <EventDates slot="aside" season={season} heading="Season at a glance">
+      <p>Camps run daily from 9 a.m. to 2 p.m.</p>
+    </EventDates>
+  </ProgramHero>
+
+  <section id="registration" class="section" aria-labelledby="registration-heading">
+    <div class="container">
+      <h2 id="registration-heading">Registration</h2>
+      <p class="lead">
+        Registration is a separate window from camp itself. Sign up during the window below; camp sessions run later in the summer.
+      </p>
+      <div class="card">
+        {registration ? <RegistrationAction registration={registration} verb="Register for camp" /> : <p>Registration details will be announced.</p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="sessions-heading">
+    <div class="container prose">
+      <h2 id="sessions-heading">Sessions</h2>
+      {season.data.infoReleaseMonth ? (
+        <p>
+          Session dates, age groups, locations, and what to bring will be posted in {formatMonth(season.data.infoReleaseMonth)}.
+        </p>
+      ) : (
+        <p>Session details will be posted here when confirmed.</p>
+      )}
+      <p>Every camp day runs from 9 a.m. to 2 p.m. Eastern time.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="parents-heading">
+    <div class="container prose">
+      <h2 id="parents-heading">For parents and guardians</h2>
+      <p>
+        Once sessions are announced, this page will list the location, drop-off and pickup instructions, what to bring,
+        and any fees. Questions in the meantime can go to
+        <a href={`mailto:${site.email.general}?subject=Summer%20camp%20question`}>{site.email.general}</a>.
+      </p>
+    </div>
+  </section>
+
+  {album && (
+    <section class="section section--alt" aria-labelledby="gallery-heading">
+      <div class="container">
+        <h2 id="gallery-heading">Past camps</h2>
+        <p>See what campers built in previous summers.</p>
+        <ResourceLink resource={album} as="button" />
+      </div>
+    </section>
+  )}
+</SiteLayout>

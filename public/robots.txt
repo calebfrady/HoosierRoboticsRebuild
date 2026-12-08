@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Sitemap is generated at build time from SITE_URL.
+Sitemap: https://hoosierrobotics.example/sitemap-index.xml

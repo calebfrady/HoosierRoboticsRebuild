@@ -1,0 +1,57 @@
+---
+import type { Registration } from '@lib/seasons';
+import { describeRegistration, registrationLabels } from '@lib/seasons';
+
+interface Props {
+  registration: Registration;
+  /** Verb used on the live button, e.g. "Register". */
+  verb?: string;
+  /** What the action registers for, e.g. "Middle school team". */
+  subject?: string;
+}
+
+const { registration, verb = 'Register', subject } = Astro.props;
+const { status, url, note } = registration;
+const label = registration.label ?? (subject ? `${verb}: ${subject}` : verb);
+const windowText = describeRegistration(registration);
+const showWindow = windowText !== registrationLabels[status];
+const badgeClass =
+  status === 'open' ? 'badge--open' : status === 'upcoming' ? 'badge--upcoming' : status === 'closed' ? 'badge--closed' : '';
+---
+
+<div class="registration">
+  <p class="registration__status">
+    <span class:list={['badge', badgeClass]}>{registrationLabels[status]}</span>
+  </p>
+  {showWindow && <p class="registration__window">{windowText}</p>}
+  {status === 'open' && url ? (
+    <p>
+      <a class="button" href={url} rel="noopener">{label}<span class="visually-hidden"> (opens form in a new site)</span></a>
+    </p>
+  ) : (
+    <p class="registration__explainer">
+      {status === 'upcoming' && 'The link will appear here when registration opens.'}
+      {status === 'not-announced' && 'Registration details have not been announced yet. Check back or subscribe to the newsletter.'}
+      {status === 'closed' && 'Registration for this season has closed.'}
+      {status === 'by-request' && 'Contact the team to arrange this.'}
+    </p>
+  )}
+  {note && <p class="registration__note">{note}</p>}
+</div>
+
+<style>
+  .registration__status {
+    margin-bottom: var(--space-2);
+  }
+
+  .registration__window {
+    font-weight: 700;
+    color: var(--color-navy);
+    margin-bottom: var(--space-3);
+  }
+
+  .registration__explainer,
+  .registration__note {
+    color: var(--color-muted);
+  }
+</style>

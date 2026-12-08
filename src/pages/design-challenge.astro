@@ -1,0 +1,140 @@
+---
+import { getCollection, getEntries, getEntry } from 'astro:content';
+import SiteLayout from '@layouts/SiteLayout.astro';
+import ProgramHero from '@components/ProgramHero.astro';
+import EventDates from '@components/EventDates.astro';
+import RegistrationAction from '@components/RegistrationAction.astro';
+import ResourceLink from '@components/ResourceLink.astro';
+import ResultsList from '@components/ResultsList.astro';
+import { featuredSeason, seasonStatusLabels } from '@lib/seasons';
+import { formatDate } from '@lib/dates';
+import { site } from '@data/site';
+
+const program = (await getEntry('programs', 'design-challenge'))!;
+const seasons = await getCollection('seasons');
+const season = featuredSeason(seasons, 'design-challenge')!;
+const resources = await getEntries(season.data.resources);
+const contact = season.data.contact ? await getEntry(season.data.contact) : undefined;
+const results = await getCollection('results', ({ data }) => data.program.id === 'design-challenge');
+const pastSeasons = seasons
+  .filter((s) => s.data.program.id === 'design-challenge' && s.data.year !== season.data.year)
+  .sort((a, b) => b.data.year - a.data.year);
+
+const divisions = [
+  { id: 'middle-school', title: 'Middle school division', subject: 'a middle school team' },
+  { id: 'high-school', title: 'High school division', subject: 'a high school team' },
+] as const;
+const regFor = (division: string) => season.data.registrations.find((r) => r.division === division);
+const packet = resources.find((r) => r.data.type === 'pdf');
+---
+
+<SiteLayout title={`${program.data.title} ${season.data.year}`} description={program.data.description}>
+  <ProgramHero eyebrow={`${season.data.year} · ${seasonStatusLabels[season.data.status]}`} title={`${program.data.title} ${season.data.year}`} lead={season.data.summary} accent={program.data.accent}>
+    <div class="button-row" slot="actions">
+      <a class="button" href="#middle-school">Middle school</a>
+      <a class="button" href="#high-school">High school</a>
+      <a class="button button--secondary" href="#rules">Rules and packet</a>
+    </div>
+    <EventDates slot="aside" season={season} />
+  </ProgramHero>
+
+  <section class="section" aria-labelledby="divisions-heading">
+    <div class="container">
+      <h2 id="divisions-heading">Two divisions, one challenge</h2>
+      <p class="lead">Teams compete within their own division. Both divisions share the design packet and rules.</p>
+      <div class="grid grid--2">
+        {divisions.map((d) => (
+          <a class="card division-card" href={`#${d.id}`}>
+            <h3>{d.title}</h3>
+            <p>Registration, packet, and contact for {d.subject.replace('a ', '')}s.</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="rules" class="section section--alt" aria-labelledby="rules-heading">
+    <div class="container prose">
+      <h2 id="rules-heading">Rules and design packet</h2>
+      <p>
+        The packet sets the problem, materials, scoring, and presentation requirements for the season.
+        {`The ${season.data.year} packet will be posted here when it is released.`}
+      </p>
+      {packet && (
+        <>
+          <p>For reference, last season's packet:</p>
+          <ResourceLink resource={packet} as="button" />
+        </>
+      )}
+    </div>
+  </section>
+
+  {divisions.map((d) => {
+    const reg = regFor(d.id);
+    return (
+      <section id={d.id} class="section division" aria-labelledby={`${d.id}-heading`}>
+        <div class="container">
+          <h2 id={`${d.id}-heading`}>{d.title}</h2>
+          <div class="grid grid--2">
+            <div class="card">
+              <h3>Registration</h3>
+              {reg ? <RegistrationAction registration={reg} verb="Register" subject={d.subject} /> : <p>Registration details will be announced.</p>}
+            </div>
+            <div class="card">
+              <h3>Questions</h3>
+              <p>
+                {contact?.data.name ? `${contact.data.name}, ` : ''}
+                <a href={`mailto:${contact?.data.email ?? site.email.general}?subject=${encodeURIComponent(`Design Challenge ${d.title}`)}`}>
+                  {contact?.data.email ?? site.email.general}
+                </a>
+              </p>
+              <p><a href="#rules">Shared rules and packet</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  {pastSeasons.length > 0 && (
+    <section class="section section--alt" aria-labelledby="history-heading">
+      <div class="container">
+        <h2 id="history-heading">Past challenges</h2>
+        {pastSeasons.map((past) => {
+          const dated = past.data.events.find((e) => e.date);
+          return (
+            <div class="past-season">
+              {dated && <p class="lead">The {past.data.year} challenge was held on {formatDate(dated.date!)}.</p>}
+              <ResultsList results={results} year={past.data.year} eventName="Engineering Design Challenge" />
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  )}
+</SiteLayout>
+
+<style>
+  .division-card {
+    text-decoration: none;
+    color: inherit;
+    border-top: 6px solid var(--color-purple);
+  }
+
+  .division-card:hover h3 {
+    color: var(--color-purple);
+  }
+
+  .division-card p {
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  .division {
+    scroll-margin-top: var(--space-4);
+  }
+
+  .past-season + .past-season {
+    margin-top: var(--space-6);
+  }
+</style>

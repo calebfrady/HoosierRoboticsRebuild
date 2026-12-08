@@ -1,0 +1,12 @@
+{
+  "title": "Summer Camp",
+  "description": "Day camps where students build, code, and experiment with engineers and educators.",
+  "kind": "program",
+  "group": "students-families",
+  "audience": ["students", "families"],
+  "href": "/summer-camp",
+  "legacyPath": "/summer-camp",
+  "primaryAction": { "label": "See the 2027 season", "href": "/summer-camp" },
+  "order": 40,
+  "accent": "yellow"
+}

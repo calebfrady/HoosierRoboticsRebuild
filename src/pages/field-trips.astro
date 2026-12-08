@@ -1,0 +1,159 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import SiteLayout from '@layouts/SiteLayout.astro';
+import ProgramHero from '@components/ProgramHero.astro';
+import { site } from '@data/site';
+
+const program = (await getEntry('programs', 'field-trips'))!;
+const activities = (await getCollection('activities', ({ data }) => data.status === 'published')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const grades = [
+  { grade: 4, title: 'Fourth grade' },
+  { grade: 5, title: 'Fifth grade' },
+  { grade: 6, title: 'Sixth grade' },
+];
+const placed = activities.filter((a) => a.data.gradesApproved && a.data.grades.length > 0);
+const unplaced = activities.filter((a) => !(a.data.gradesApproved && a.data.grades.length > 0));
+const bookingSubject = encodeURIComponent('Engineer in Training field trip inquiry');
+const bookingHref = `mailto:${site.email.fieldTrips}?subject=${bookingSubject}`;
+---
+
+<SiteLayout title={program.data.title} description={program.data.description}>
+  <ProgramHero eyebrow="For educators · grades 4–6" title={program.data.title} lead={program.data.description} accent={program.data.accent}>
+    <div class="button-row" slot="actions">
+      <a class="button" href={bookingHref}>Request a field trip</a>
+      <a class="button button--secondary" href="#curriculum">See the activities</a>
+    </div>
+  </ProgramHero>
+
+  <section class="section" aria-labelledby="overview-heading">
+    <div class="container prose">
+      <h2 id="overview-heading">A day of engineering</h2>
+      <p>
+        Engineer in Training brings a class to work through hands-on engineering challenges with Crane staff and
+        volunteers. Each activity is matched to a grade so students build on what they are already learning: design,
+        test, measure, and improve.
+      </p>
+    </div>
+  </section>
+
+  <section id="curriculum" class="section section--alt" aria-labelledby="curriculum-heading">
+    <div class="container">
+      <h2 id="curriculum-heading">Curriculum by grade</h2>
+      {grades.map(({ grade, title }) => {
+        const rows = placed.filter((a) => a.data.grades.includes(grade));
+        if (rows.length === 0) return null;
+        return (
+          <section class="grade" aria-labelledby={`grade-${grade}`}>
+            <h3 id={`grade-${grade}`}>{title}</h3>
+            <div class="grid grid--3">
+              {rows.map((a) => (
+                <article class="card activity">
+                  {a.data.image?.approved && <img src={a.data.image.src} alt={a.data.image.alt} loading="lazy" />}
+                  <h4>{a.data.title}</h4>
+                  {a.data.description && <p>{a.data.description}</p>}
+                  <dl class="activity__meta">
+                    {a.data.duration && (
+                      <>
+                        <dt>Duration</dt>
+                        <dd>{a.data.duration}</dd>
+                      </>
+                    )}
+                    {a.data.objective && (
+                      <>
+                        <dt>Objective</dt>
+                        <dd>{a.data.objective}</dd>
+                      </>
+                    )}
+                  </dl>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+
+      {unplaced.length > 0 && (
+        <section class="grade" aria-labelledby="all-activities">
+          <h3 id="all-activities">{placed.length > 0 ? 'More activities' : 'Field trip activities'}</h3>
+          <p>
+            These activities are offered across fourth, fifth, and sixth grade. Your grade's lineup is confirmed when
+            you book.
+          </p>
+          <ul class="activity-list">
+            {unplaced.map((a) => (
+              <li>{a.data.title}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="logistics-heading">
+    <div class="container prose">
+      <h2 id="logistics-heading">Planning your visit</h2>
+      <p>
+        Venue, visit length, group size, eligible schools, and lead time are confirmed when you request a date. Tell us
+        your grade, class size, and preferred weeks, and mention any accommodations your students need.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="booking-heading">
+    <div class="container">
+      <h2 id="booking-heading">Book a field trip</h2>
+      <p class="copyable">
+        Email <a href={bookingHref}>{site.email.fieldTrips}</a> with the subject
+        <code>Engineer in Training field trip inquiry</code>.
+      </p>
+      <p>
+        Follow <a href={site.social.facebook} rel="noopener">Hoosier Robotics on Facebook</a> for photos from recent trips.
+      </p>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .grade + .grade {
+    margin-top: var(--space-6);
+  }
+
+  .activity img {
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-3);
+  }
+
+  .activity__meta {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .activity__meta dt {
+    font-weight: 700;
+    color: var(--color-navy);
+  }
+
+  .activity__meta dd {
+    margin: 0 0 var(--space-2);
+  }
+
+  .activity-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  }
+
+  .activity-list li {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    padding: var(--space-3) var(--space-4);
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+</style>

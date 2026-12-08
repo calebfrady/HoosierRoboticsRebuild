@@ -1,0 +1,95 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import SiteLayout from '@layouts/SiteLayout.astro';
+import ProgramHero from '@components/ProgramHero.astro';
+import { formatMonth } from '@lib/dates';
+import { site } from '@data/site';
+
+const program = (await getEntry('programs', 'newsletter'))!;
+const signup = (await getEntry('resources', 'newsletter-signup'))!;
+const issues = (await getCollection('newsletter', ({ data }) => data.status === 'published')).sort((a, b) =>
+  b.data.month.localeCompare(a.data.month),
+);
+const [latest, ...previous] = issues;
+---
+
+<SiteLayout title={program.data.title} description={program.data.description}>
+  <ProgramHero eyebrow="Stay informed" title="Hoosier Robotics Newsletter" lead={`A monthly roundup of program dates, registration windows, and classroom resources, sent to ${site.newsletterAudienceClaim}.`} accent={program.data.accent}>
+    <div class="button-row" slot="actions">
+      <a class="button" href={signup.data.url} rel="noopener">Subscribe<span class="visually-hidden"> (opens signup form)</span></a>
+      {latest && <a class="button button--secondary" href={latest.data.url} rel="noopener">Read the latest issue</a>}
+    </div>
+  </ProgramHero>
+
+  <section class="section" aria-labelledby="latest-heading">
+    <div class="container">
+      <h2 id="latest-heading">Latest issue</h2>
+      {latest ? (
+        <article class="card issue issue--latest">
+          <p class="eyebrow"><time datetime={latest.data.month}>{formatMonth(latest.data.month)}</time></p>
+          <h3><a href={latest.data.url} rel="noopener">{latest.data.title}</a></h3>
+          {latest.data.summary && <p>{latest.data.summary}</p>}
+        </article>
+      ) : (
+        <p>The first issue will appear here soon.</p>
+      )}
+    </div>
+  </section>
+
+  {previous.length > 0 && (
+    <section class="section section--alt" aria-labelledby="archive-heading">
+      <div class="container">
+        <h2 id="archive-heading">Previous issues</h2>
+        <ul class="issue-list">
+          {previous.map((issue) => (
+            <li>
+              <a href={issue.data.url} rel="noopener">{issue.data.title}</a>
+              <time datetime={issue.data.month}>{formatMonth(issue.data.month)}</time>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--alt" aria-labelledby="subscribe-heading">
+    <div class="container">
+      <h2 id="subscribe-heading">Subscribe</h2>
+      <p>Sign up with the form and you will get each issue by email. You can unsubscribe at any time.</p>
+      <a class="button" href={signup.data.url} rel="noopener">Open the signup form</a>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .issue--latest {
+    border-top: 6px solid var(--color-red);
+  }
+
+  .issue h3 {
+    font-size: var(--text-xl);
+  }
+
+  .issue-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .issue-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    padding: var(--space-3) var(--space-4);
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    max-width: none;
+  }
+
+  .issue-list time {
+    color: var(--color-muted);
+  }
+</style>

@@ -1,0 +1,9 @@
+{
+  "title": "Crane Lending Library catalog",
+  "url": "https://www.cranelendinglibrary.org/",
+  "type": "catalog",
+  "description": "Search available kits and request a loan.",
+  "program": "lending-library",
+  "status": "pending-verification",
+  "note": "Legacy site linked over HTTP. Verify HTTPS and final destination before launch."
+}
