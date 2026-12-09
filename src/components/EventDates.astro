@@ -1,61 +1,101 @@
 ---
 import type { Season } from '@lib/seasons';
-import { describeEvent, eventDateTime } from '@lib/seasons';
-import { formatDate, formatMonth } from '@lib/dates';
+import { describeEvent, describeRegistration } from '@lib/seasons';
+import { formatMonth, formatDate } from '@lib/dates';
+import DateTile from './DateTile.astro';
 
 interface Props {
   season: Season;
   heading?: string;
-  /** Use h2 when the block sits in the hero, before any other h2. */
   headingLevel?: 'h2' | 'h3';
+  /** Include registration windows as rows. */
+  withRegistration?: boolean;
 }
 
-const { season, heading = 'Key dates', headingLevel = 'h2' } = Astro.props;
+const { season, heading = 'Key dates', headingLevel = 'h2', withRegistration = true } = Astro.props;
 const Heading = headingLevel;
-const { events, infoReleaseMonth, infoReleaseDate, location } = season.data;
-const infoRelease = infoReleaseDate ? formatDate(infoReleaseDate) : infoReleaseMonth ? formatMonth(infoReleaseMonth) : undefined;
+const { events, infoReleaseMonth, infoReleaseDate, location, registrations, year } = season.data;
+
+type Row = { title: string; sub: string; date?: string; start?: string; end?: string; month?: string };
+const rows: Row[] = [];
+if (infoReleaseDate || infoReleaseMonth) {
+  rows.push({ title: 'Details announced', sub: infoReleaseDate ? formatDate(infoReleaseDate) : `${formatMonth(infoReleaseMonth!)} · month only`, date: infoReleaseDate, month: infoReleaseMonth });
+}
+if (withRegistration) {
+  for (const r of registrations) {
+    if (r.opensOn || r.closesOn) {
+      rows.push({ title: r.label ?? 'Registration', sub: describeRegistration(r).replace('Registration window: ', `${year} window · `), start: r.opensOn, end: r.closesOn, date: r.opensOn ?? r.closesOn });
+    }
+  }
+}
+for (const ev of events) {
+  rows.push({ title: ev.label, sub: [describeEvent(ev), ev.timeNote].filter(Boolean).join(' · '), date: ev.date, start: ev.startDate, end: ev.endDate, month: ev.month });
+}
 ---
 
-<div class="event-dates card">
-  <Heading class="event-dates__heading">{heading}</Heading>
-  <dl class="definition-list">
-    {infoRelease && (
-      <>
-        <dt>Details announced</dt>
-        <dd>
-          <time datetime={infoReleaseDate ?? infoReleaseMonth}>{infoRelease}</time>
-        </dd>
-      </>
-    )}
-    {events.map((ev) => (
-      <>
-        <dt>{ev.label}</dt>
-        <dd>
-          {eventDateTime(ev) ? <time datetime={eventDateTime(ev)}>{describeEvent(ev)}</time> : describeEvent(ev)}
-          {ev.timeNote && <span class="event-dates__note"> · {ev.timeNote}</span>}
-        </dd>
-      </>
-    ))}
-    {location && (
-      <>
-        <dt>Location</dt>
-        <dd>{location}</dd>
-      </>
-    )}
-  </dl>
+<section class="event-dates" aria-labelledby={`dates-${season.id}`}>
+  <Heading id={`dates-${season.id}`} class="event-dates__heading">{heading}</Heading>
+  {rows.length === 0 ? (
+    <p class="event-dates__empty">Dates will be posted here when they are confirmed.</p>
+  ) : (
+    <ul class="event-dates__list">
+      {rows.map((r) => (
+        <li>
+          <DateTile date={r.date} start={r.start} end={r.end} month={r.month} />
+          <div>
+            <p class="event-dates__title">{r.title}</p>
+            <p class="event-dates__sub">
+              {r.date || r.month ? <time datetime={r.date ?? r.month}>{r.sub}</time> : r.sub}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+  {location && <p class="event-dates__sub">Location: {location}</p>}
   <slot />
-</div>
+</section>
 
 <style>
-  .event-dates dl {
-    margin-bottom: 0;
-  }
-
   .event-dates__heading {
-    font-size: var(--text-xl);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: var(--space-4);
   }
 
-  .event-dates__note {
-    color: var(--color-muted);
+  .event-dates__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .event-dates__list li {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--line);
+    max-width: none;
+  }
+
+  .event-dates__list li:last-child {
+    border-bottom: 0;
+  }
+
+  .event-dates__title {
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0;
+  }
+
+  .event-dates__sub,
+  .event-dates__empty {
+    color: var(--muted);
+    margin: 0;
+    font-size: var(--text-sm);
   }
 </style>

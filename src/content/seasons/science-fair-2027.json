@@ -5,12 +5,28 @@
   "featured": true,
   "summary": "Project submissions are expected to open in January 2027. The fair is on April 8, 2027.",
   "events": [
-    { "label": "Submissions open", "month": "2027-01" },
-    { "label": "Science fair", "date": "2027-04-08" }
+    {
+      "label": "Submissions open",
+      "month": "2027-01"
+    },
+    {
+      "label": "Fair day",
+      "date": "2027-04-08"
+    }
   ],
   "registrations": [
-    { "label": "Submit a project", "status": "upcoming", "note": "Submission guidelines and the entry form will be posted here when they open." }
+    {
+      "label": "Submit a project",
+      "status": "upcoming",
+      "note": "Submission guidelines and the entry form will be posted here when they open."
+    }
   ],
   "contact": "brandy-frady",
-  "pending": ["location", "participant rules", "judging rubric", "submission URL", "schedule"]
+  "pending": [
+    "location",
+    "participant rules",
+    "judging rubric",
+    "submission URL",
+    "schedule"
+  ]
 }

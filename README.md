@@ -2,8 +2,9 @@
 
 Public STEM outreach site for Hoosier Robotics: the Lending Library, Engineer in Training field trips,
 Summer Camp, the NSWC Crane Science Fair, the Engineering Design Challenge, the newsletter, internships,
-and a contact page. Built with [Astro](https://astro.build) as a static site with structured, version-controlled
-content. No database, authentication, or secrets are needed to build or host it.
+and a contact page, plus a programs index, a key dates page, and an about page. Built with
+[Astro](https://astro.build) as a static site with structured, version-controlled content and styled to the
+Hoosier Robotics Brand Kit v3. No database, authentication, or secrets are needed to build or host it.
 
 ## Requirements
 
@@ -32,6 +33,10 @@ build, which also validates every content file against the schemas in `src/conte
 
 `npm test` runs validation, `astro check` (TypeScript and template checks), and the build.
 
+`npm run brand:images` regenerates the share image (`public/images/brand/og-default.png`) and the Apple touch
+icon from the badge and brand fonts. Run it only after changing the badge, tagline, or brand colors; the
+generated files are committed.
+
 ## Environment variables
 
 Copy `.env.example` to `.env` or set these on the host:
@@ -58,27 +63,65 @@ the host supports real 301 rules, mirror them there as well; `docs/migration.md`
 
 ```text
 astro.config.mjs        site URL, redirects, sitemap
-public/                 favicon, robots.txt (copied as-is)
-scripts/validate-content.mjs  cross-record content checks
+public/
+  favicon.svg           simplified Crew Badge (no color ring) for small sizes
+  robots.txt            copied as-is; update the Sitemap line with the production host
+  images/brand/         crew-badge.svg, crew-badge-reversed.svg, process-wheel.png,
+                        eit-badge.png, og-default.png, apple-touch-icon.png
+  images/scenes/        the illustration library: <id>.webp (1200w) and <id>-640.webp
+scripts/
+  validate-content.mjs  cross-record content checks (runs before every build)
+  brand-images.mjs      regenerates og-default.png and apple-touch-icon.png
 src/
   content.config.ts     content schemas (the content contracts)
   content/              one JSON file per record, grouped by collection
-    programs/           home cards and page metadata for each program
+    programs/           card copy, accent color, icon and hero scene for each program
     seasons/            one record per program per year; exactly one featured per program
     activities/         field trip activities with grade placement
     results/            competition placements by year and division
     newsletter/         one record per issue, named YYYY-MM.json
     contacts/           staff cards (draft until verified)
     resources/          every external link: catalogs, PDFs, forms, albums
-  data/site.ts          site name, tagline, emails, navigation
+  data/site.ts          site name, tagline, emails, navigation, audience groups, process steps
+  data/scenes.ts        titles, alt text and dimensions for every illustration
   layouts/SiteLayout.astro
-  components/           Header, Footer, ProgramCard, ProgramHero, EventDates,
-                        RegistrationAction, ResourceLink, ResultsList, ContactCard
+  components/           Header, Footer, Logo, GearChip, Icon, ProcessStripe, Scene,
+                        ProgramCard, ProgramHero, EventDates, DateTile, RegistrationAction,
+                        ResourceLink, ResultsList, ContactCard
   lib/                  date formatting and season helpers
   pages/                one file per route plus 404
-  styles/global.css     design tokens and shared styles
+  styles/global.css     brand tokens, type scale, shared layout and component styles
 docs/migration.md       URL mapping, pending verifications, update routines
 ```
+
+## Brand system
+
+The visual system follows the Hoosier Robotics Brand Kit v3. Everything below is defined in code, so a
+maintainer never needs the kit open to make an on-brand change.
+
+- **Colors** are CSS custom properties in `src/styles/global.css`: Crane Navy `--navy`, Ink `--ink`,
+  Paper `--paper`, Brass Gold `--gold`, and the five engineering design process colors `--red` (Ask),
+  `--orange` (Research), `--yellow` (Plan), `--green` (Create), `--blue` (Improve), plus `--sky`.
+- **Rule of one.** Each program owns exactly one process color, set in its program record as `accent`
+  (`red`, `orange`, `yellow`, `green`, `blue`, `sky`, or `navy`). Wrapping any element in
+  `.accent-<color>` recolors its cards, chips, buttons and hero. Do not mix two accents in one section.
+- **Type.** Archivo (headlines, self-hosted via `@fontsource-variable/archivo`) and Figtree (body, via
+  `@fontsource-variable/figtree`). `h1` is set in caps, Archivo weight 850 at 88% width; body text is at
+  least 17px with 1.5 line height. No new fonts.
+- **Logo.** `<Logo />` renders the Crew Badge. Use `reversed` on navy or process-color backgrounds (white
+  gear, five-color ring kept), `variant="stacked"` for the footer, and `variant="badge"` for the mark alone.
+  Sizes under 32px automatically fall back to the simplified favicon badge without the ring.
+- **Program marks.** `<GearChip icon="…" />` draws the navy gear chip with one of the 20 line icons in
+  `Icon.astro`. Program records choose their icon with the `icon` field.
+- **Process stripe.** `<ProcessStripe />` is the five-color band under the header and above the footer's
+  closing line. It appears nowhere else.
+- **Illustrations.** `<Scene id="3-2" />` places an illustration from the library in `public/images/scenes/`
+  with its alt text from `src/data/scenes.ts`. Scene ids follow the kit's board numbering (`1-1` through
+  `7-5`). Each program hero uses the scene named in its `heroScene` field; the build fails if the file is
+  missing.
+- **Writing.** Dates render as "April 8, 2027", times as "9 a.m.–2 p.m. (Indianapolis)", and month-only
+  announcements as the month name alone. The helpers in `src/lib/dates.ts` produce these formats; do not
+  hand-format dates in templates.
 
 ## Updating content
 
@@ -93,6 +136,9 @@ under "Maintainer routines". The short version:
   add results under `src/content/results/`, then add the new season with `"featured": true`.
 - **Update a contact**: edit the record in `src/content/contacts/`. A contact only appears when `status` is
   `published` and `verified` is `true`.
+- **Add a program**: add a record under `src/content/programs/` with its `accent`, `icon`, `heroScene`,
+  `shortDescription` and `cta`, add a page under `src/pages/`, and add it to `programNav` in
+  `src/data/site.ts`. The programs index and the home page pick it up from the record.
 
 Drafts (`"status": "draft"`) never render and never appear in the sitemap.
 
@@ -105,3 +151,4 @@ Drafts (`"status": "draft"`) never render and never appear in the sitemap.
 - Published contacts must be verified and have at least one public channel. Portraits and result media must be
   marked approved before they render.
 - References between records (program, contact, resource) must resolve.
+- A program's `heroScene` must exist in the illustration library in both sizes.

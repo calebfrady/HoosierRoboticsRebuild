@@ -1,12 +1,23 @@
 {
   "title": "Summer Camp",
   "description": "Day camps where students build, code, and experiment with engineers and educators.",
+  "shortDescription": "Build, code and experiment. Camps run daily, 9 a.m.–2 p.m.",
   "kind": "program",
   "group": "students-families",
-  "audience": ["students", "families"],
+  "audience": [
+    "students",
+    "families"
+  ],
+  "audienceLabel": "Students",
+  "icon": "sun",
+  "accent": "green",
+  "heroScene": "3-1",
   "href": "/summer-camp",
   "legacyPath": "/summer-camp",
-  "primaryAction": { "label": "See the 2027 season", "href": "/summer-camp" },
-  "order": 40,
-  "accent": "yellow"
+  "primaryAction": {
+    "label": "See the 2027 season",
+    "href": "/summer-camp"
+  },
+  "cta": "See 2027 camp status",
+  "order": 40
 }

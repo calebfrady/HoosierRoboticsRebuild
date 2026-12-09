@@ -1,45 +1,51 @@
 ---
-import { primaryNav, site } from '@data/site';
+import Logo from './Logo.astro';
+import ProcessStripe from './ProcessStripe.astro';
+import { programNav, primaryNav, site } from '@data/site';
 
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
   <div class="container site-footer__grid">
-    <div>
-      <p class="site-footer__name">{site.name}</p>
-      <p>{site.tagline}</p>
-      <p>
-        Questions: <a href={`mailto:${site.email.general}`}>{site.email.general}</a>
-      </p>
-      <p>
-        <a href={site.social.facebook} rel="noopener">Hoosier Robotics on Facebook</a>
-      </p>
+    <div class="site-footer__brand">
+      <Logo variant="stacked" reversed size={88} />
+      <p class="site-footer__tagline">{site.tagline}</p>
     </div>
-    <nav aria-label="Footer">
+    <nav aria-label="Programs">
+      <p class="label site-footer__label">Programs</p>
       <ul>
-        {primaryNav.map((item) => (
+        {programNav.map((item) => (
           <li><a href={item.href}>{item.label}</a></li>
         ))}
       </ul>
     </nav>
+    <nav aria-label="Site">
+      <p class="label site-footer__label">Site</p>
+      <ul>
+        {primaryNav.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+        <li><a href="https://www.navsea.navy.mil/Resources/STEM/Seaworthy-STEM-Curriculum/" rel="noopener">Seaworthy STEM (NAVSEA)</a></li>
+      </ul>
+    </nav>
     <div>
-      <p class="site-footer__name">Educator resource</p>
-      <p>
-        <a href="https://www.navsea.navy.mil/Resources/STEM/Seaworthy-STEM-Curriculum/" rel="noopener">
-          NAVSEA Seaworthy STEM curriculum
-        </a>
-      </p>
-      <p class="site-footer__fine">© {year} {site.name}. Links to forms, documents, and external programs open their owners' sites.</p>
+      <p class="label site-footer__label">Reach the Crew</p>
+      <p><a href={`mailto:${site.email.general}`}>{site.email.general}</a></p>
+      <p><a href={site.social.facebook} rel="noopener">Hoosier Robotics on Facebook</a></p>
+      <p><a class="button button--on-navy" href={site.newsletterSignup} rel="noopener">Subscribe to the newsletter</a></p>
     </div>
   </div>
+  <div class="container site-footer__fine">
+    <p>© {year} {site.name} · {site.descriptor}. Links to forms, documents and external programs open their owners' sites.</p>
+  </div>
+  <ProcessStripe />
 </footer>
 
 <style>
   .site-footer {
-    background: var(--color-navy);
-    color: #e5e9f3;
-    padding-block: var(--space-7);
+    background: var(--navy);
+    color: #d7e0ee;
     margin-top: var(--space-8);
   }
 
@@ -50,13 +56,30 @@ const year = new Date().getFullYear();
   .site-footer__grid {
     display: grid;
     gap: var(--space-6);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    padding-block: var(--space-7) var(--space-5);
   }
 
-  .site-footer__name {
-    font-weight: 800;
-    font-size: var(--text-lg);
-    color: #fff;
+  .site-footer__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .site-footer__tagline {
+    font-family: var(--font-display);
+    font-variation-settings: 'wght' 850, 'wdth' 88;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-size: 1.15rem;
+    line-height: 1.05;
+    margin: 0;
+  }
+
+  .site-footer__label {
+    color: var(--sky);
+    margin-bottom: var(--space-3);
   }
 
   .site-footer ul {
@@ -69,6 +92,12 @@ const year = new Date().getFullYear();
 
   .site-footer__fine {
     font-size: var(--text-sm);
-    color: #b9c3dc;
+    color: #b9c6db;
+    padding-bottom: var(--space-5);
+  }
+
+  .site-footer__fine p {
+    margin: 0;
+    max-width: none;
   }
 </style>

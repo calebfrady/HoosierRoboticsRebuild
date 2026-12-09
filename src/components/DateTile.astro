@@ -1,0 +1,68 @@
+---
+/** Calendar tile: month over day, a day range, or a month with the year when no day is known. */
+interface Props {
+  date?: string;
+  start?: string;
+  end?: string;
+  month?: string;
+}
+
+const { date, start, end, month } = Astro.props;
+const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const parts = (iso: string) => iso.split('-').map(Number);
+
+let top = '';
+let bottom = '';
+if (start && end) {
+  const [, m1, d1] = parts(start);
+  const [, m2, d2] = parts(end);
+  top = MON[m1 - 1];
+  bottom = m1 === m2 ? `${d1}–${d2}` : `${d1}–${MON[m2 - 1].slice(0, 1)}${MON[m2 - 1].slice(1).toLowerCase()} ${d2}`;
+} else if (date) {
+  const [, m, d] = parts(date);
+  top = MON[m - 1];
+  bottom = String(d);
+} else if (month) {
+  const [y, m] = parts(month);
+  top = MON[m - 1];
+  bottom = `’${String(y).slice(2)}`;
+}
+---
+
+<span class="date-tile" aria-hidden="true">
+  <span class="date-tile__top">{top}</span>
+  <span class:list={['date-tile__bottom', bottom.length > 2 && 'date-tile__bottom--small']}>{bottom}</span>
+</span>
+
+<style>
+  .date-tile {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent, var(--navy));
+    color: var(--on-accent, #fff);
+    flex: none;
+    line-height: 1;
+  }
+
+  .date-tile__top {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .date-tile__bottom {
+    font-family: var(--font-display);
+    font-variation-settings: 'wght' 850, 'wdth' 90;
+    font-size: 1.5rem;
+    margin-top: 0.15rem;
+  }
+
+  .date-tile__bottom--small {
+    font-size: 1.05rem;
+  }
+</style>

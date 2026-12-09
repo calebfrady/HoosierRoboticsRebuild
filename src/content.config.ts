@@ -43,7 +43,16 @@ const programs = defineCollection({
     legacyPath: z.string().optional(),
     primaryAction: action,
     order: z.number().int().nonnegative(),
-    accent: z.enum(['blue', 'orange', 'teal', 'yellow', 'green', 'purple', 'red', 'navy']),
+    audienceLabel: z.string().min(1),
+    icon: z.enum(['ask', 'research', 'plan', 'create', 'improve', 'anchor', 'gear', 'box', 'bus', 'sun', 'flask', 'trophy', 'mail', 'brief', 'users', 'book', 'rocket', 'code', 'cal', 'ext']),
+    /** Each program owns ONE process color (Brand Kit §03 rule of one). */
+    accent: z.enum(['red', 'orange', 'yellow', 'green', 'blue', 'sky', 'navy']),
+    /** Scene id from the brand illustration library, e.g. "1-1". Hero of the program page. */
+    heroScene: z.string().regex(/^[1-7]-[1-5]$/).optional(),
+    /** Short line for the home and program grid cards. */
+    shortDescription: z.string().min(1),
+    /** Card call-to-action label. */
+    cta: z.string().min(1),
     art: media.optional(),
     status: publishStatus.default('published'),
   }),

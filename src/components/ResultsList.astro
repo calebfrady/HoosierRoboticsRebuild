@@ -6,76 +6,149 @@ interface Props {
   year: number;
   eventName: string;
   headingLevel?: 'h2' | 'h3';
+  /** Stacked rows for narrow columns. */
+  compact?: boolean;
+  /** Optional line under the heading, e.g. the event date. */
+  note?: string;
 }
 
-const { results, year, eventName, headingLevel = 'h3' } = Astro.props;
+const { results, year, eventName, headingLevel = 'h3', compact = false, note } = Astro.props;
 const Heading = headingLevel;
-const divisions = [
-  { id: 'middle-school', title: 'Middle school' },
-  { id: 'high-school', title: 'High school' },
-] as const;
-const ordinal = (n: number) => (n === 1 ? '1st place' : n === 2 ? '2nd place' : '3rd place');
-const published = results.filter((r) => r.data.year === year && r.data.status === 'published');
+const short = { 'middle-school': 'MS', 'high-school': 'HS' } as const;
+const ordinal = (n: number) => (n === 1 ? '1st' : n === 2 ? '2nd' : '3rd');
+const published = results
+  .filter((r) => r.data.year === year && r.data.status === 'published')
+  .sort((a, b) => a.data.division.localeCompare(b.data.division) * -1 || a.data.placement - b.data.placement);
 ---
 
 <section class="results" aria-labelledby={`results-${year}`}>
-  <Heading id={`results-${year}`}>{`${year} ${eventName} results`}</Heading>
+  <p class="label">Archive</p>
+  <Heading id={`results-${year}`} class="results__heading">{`${year} results`}</Heading>
+  <p class="visually-hidden">{eventName}</p>
+  {note && <p class="results__note">{note}</p>}
   {published.length === 0 ? (
-    <p>Results for {year} have not been published yet.</p>
+    <p class="results__empty">Results for {year} have not been published yet.</p>
+  ) : compact ? (
+    <ul class="results__compact">
+      {published.map((r) => (
+        <li>
+          <span class="results__place"><abbr title={r.data.division === 'middle-school' ? 'Middle school' : 'High school'}>{short[r.data.division]}</abbr> · {ordinal(r.data.placement)}</span>
+          <span class="results__who">{r.data.name} · <span class="results__school">{r.data.school}</span></span>
+        </li>
+      ))}
+    </ul>
+  ) : published.length === 0 ? (
+    <p class="results__empty">Results for {year} have not been published yet.</p>
   ) : (
-    <div class="grid grid--2">
-      {divisions.map((division) => {
-        const rows = published
-          .filter((r) => r.data.division === division.id)
-          .sort((a, b) => a.data.placement - b.data.placement);
-        if (rows.length === 0) return null;
-        return (
-          <div class="card">
-            <h4>{division.title}</h4>
-            <ol class="results__list">
-              {rows.map((r) => (
-                <li>
-                  <span class="results__place">{ordinal(r.data.placement)}</span>
-                  <span class="results__name">{r.data.name}</span>
-                  <span class="results__school">{r.data.school}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        );
-      })}
-    </div>
+    <table class="results__table">
+      <caption class="visually-hidden">{`${year} ${eventName} placements by division`}</caption>
+      <thead class="visually-hidden">
+        <tr><th scope="col">Division and place</th><th scope="col">Team or name</th><th scope="col">School</th></tr>
+      </thead>
+      <tbody>
+        {published.map((r) => (
+          <tr>
+            <th scope="row">
+              <abbr title={r.data.division === 'middle-school' ? 'Middle school' : 'High school'}>{short[r.data.division]}</abbr> · {ordinal(r.data.placement)}
+            </th>
+            <td>{r.data.name}</td>
+            <td>{r.data.school}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )}
 </section>
 
 <style>
-  .results__list {
+  .results__heading {
+    margin-top: var(--space-1);
+  }
+
+  .results__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-base);
+  }
+
+  .results__table th,
+  .results__table td {
+    text-align: left;
+    padding: var(--space-3) var(--space-2) var(--space-3) 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  .results__table th[scope='row'] {
+    font-weight: 700;
+    color: var(--navy);
+    white-space: nowrap;
+    width: 1%;
+    padding-right: var(--space-5);
+  }
+
+  .results__table abbr {
+    text-decoration: none;
+  }
+
+  .results__table td:last-child {
+    color: var(--muted);
+  }
+
+  .results__empty,
+  .results__note {
+    color: var(--muted);
+  }
+
+  .results__compact {
     list-style: none;
     padding: 0;
     margin: 0;
-    display: grid;
-    gap: var(--space-3);
   }
 
-  .results__list li {
+  .results__compact li {
     display: grid;
     gap: 0.1rem;
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--line);
+    max-width: none;
+  }
+
+  .results__compact li:last-child {
+    border-bottom: 0;
   }
 
   .results__place {
-    font-size: var(--text-sm);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-teal);
+    color: var(--navy);
+    font-size: var(--text-sm);
   }
 
-  .results__name {
-    font-weight: 700;
-    color: var(--color-navy);
+  .results__place abbr {
+    text-decoration: none;
   }
 
   .results__school {
-    color: var(--color-muted);
+    color: var(--muted);
+  }
+
+  @media (max-width: 40rem) {
+    .results__table tr {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0 var(--space-3);
+      padding-block: var(--space-3);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .results__table th,
+    .results__table td {
+      border: 0;
+      padding: 0;
+    }
+
+    .results__table td:last-child {
+      grid-column: 2;
+    }
   }
 </style>

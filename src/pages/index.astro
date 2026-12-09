@@ -2,177 +2,324 @@
 import { getCollection } from 'astro:content';
 import SiteLayout from '@layouts/SiteLayout.astro';
 import ProgramCard from '@components/ProgramCard.astro';
-import { audienceGroups, site } from '@data/site';
-import { describeEvent, describeRegistration, featuredSeason } from '@lib/seasons';
-import { formatMonth } from '@lib/dates';
+import GearChip from '@components/GearChip.astro';
+import Scene from '@components/Scene.astro';
+import Icon from '@components/Icon.astro';
+import { audienceGroups, processSteps, site } from '@data/site';
+import { featuredSeason, nextMilestone, type Milestone } from '@lib/seasons';
 
 const programs = (await getCollection('programs', ({ data }) => data.status === 'published')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 const seasons = await getCollection('seasons');
 
-/** One short status line per program, sourced only from active season records. */
-function statusFor(programId: string): string | undefined {
-  const season = featuredSeason(seasons, programId);
-  if (!season || season.data.status === 'archived' || season.data.status === 'completed') return undefined;
-  const openReg = season.data.registrations.find((r) => r.status === 'open');
-  if (openReg) return `${season.data.year}: registration open`;
-  const dated = season.data.events.find((e) => e.date || e.startDate);
-  if (dated) return `${dated.label}: ${describeEvent(dated)}`;
-  const reg = season.data.registrations.find((r) => r.opensOn);
-  if (reg) return describeRegistration(reg);
-  if (season.data.infoReleaseMonth) return `${season.data.year} details coming ${formatMonth(season.data.infoReleaseMonth)}`;
-  return undefined;
-}
+const milestones: Milestone[] = programs
+  .map((p) => {
+    const season = featuredSeason(seasons, p.id);
+    return season ? nextMilestone(season, p.data.shortTitle ?? p.data.title, p.data.accent, p.data.href) : undefined;
+  })
+  .filter((m): m is Milestone => Boolean(m))
+  .sort((a, b) => a.sort.localeCompare(b.sort));
 
-const opportunities = programs
-  .map((p) => ({ program: p, status: statusFor(p.id) }))
-  .filter((o): o is { program: (typeof programs)[number]; status: string } => Boolean(o.status));
+const cardStatus = (id: string) => milestones.find((m) => m.href === programs.find((p) => p.id === id)?.data.href);
 ---
 
 <SiteLayout title={site.name} titleIsSiteName>
   <section class="home-hero">
-    <div class="container home-hero__inner">
-      <div>
-        <p class="eyebrow">{site.tagline}</p>
-        <h1>Hands-on engineering for Indiana classrooms, camps, and competitions</h1>
-        <p class="lead">
-          Educators can borrow equipment and book an Engineer in Training field trip. Students and families can find
-          summer camp, the science fair, the Engineering Design Challenge, and internships.
+    <div class="home-hero__text">
+      <div class="home-hero__inner">
+        <p class="label home-hero__eyebrow">K–12 STEM outreach · NSWC Crane</p>
+        <h1>Build it. Test it. Make it better.</h1>
+        <p class="home-hero__lead">
+          Equipment, field trips, camps and competitions for Indiana students and educators.
         </p>
         <div class="button-row">
-          <a class="button" href="/lending-library">Borrow equipment</a>
-          <a class="button button--secondary" href="/field-trips">Book a field trip</a>
-          <a class="button button--secondary" href="/contact">Contact the team</a>
+          <a class="button button--gold" href="#educators">For educators</a>
+          <a class="button button--on-navy" href="#students-families">Students &amp; families</a>
         </div>
       </div>
-      <ul class="home-hero__shortcuts" aria-label="Quick links">
-        <li><a href="/summer-camp">Summer camp</a></li>
-        <li><a href="/science-fair">Science fair</a></li>
-        <li><a href="/design-challenge">Design challenge</a></li>
-        <li><a href="/internships">Internships</a></li>
-        <li><a href="/newsletter">Newsletter</a></li>
-      </ul>
+    </div>
+    <div class="home-hero__art">
+      <Scene id="5-2" loading="eager" sizes="(min-width: 56rem) 50vw, 100vw" />
     </div>
   </section>
 
-  {opportunities.length > 0 && (
-    <section class="section section--tight section--alt" aria-labelledby="current-heading">
+  {milestones.length > 0 && (
+    <section class="coming-up" aria-labelledby="coming-up-heading">
       <div class="container">
-        <h2 id="current-heading" class="section__heading">Coming up</h2>
-        <ul class="opportunities">
-          {opportunities.map(({ program, status }) => (
-            <li>
-              <a href={program.data.href}>{program.data.title}</a>
-              <span>{status}</span>
-            </li>
-          ))}
-        </ul>
+        <div class="coming-up__bar">
+          <h2 id="coming-up-heading" class="label coming-up__label">Coming up</h2>
+          <ul class="coming-up__list">
+            {milestones.map((m) => (
+              <li class={`accent-${m.accent}`}>
+                <a href={m.href}>
+                  <span class="coming-up__dot" aria-hidden="true"></span>
+                  {m.label} · {m.when}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a class="coming-up__all" href="/dates">All dates <Icon name="arrow" size={16} /></a>
+        </div>
       </div>
     </section>
   )}
 
   <section class="section" aria-labelledby="programs-heading">
     <div class="container">
-      <h2 id="programs-heading" class="visually-hidden">Programs and resources</h2>
+      <h2 id="programs-heading" class="visually-hidden">Programs</h2>
       {audienceGroups.map((group) => {
         const cards = programs.filter((p) => p.data.group === group.id);
         if (cards.length === 0) return null;
         return (
-          <div class="program-group">
-            <div class="section__heading">
-              <h3 class="program-group__title">{group.title}</h3>
-              <p>{group.lead}</p>
+          <div class:list={['program-group', `accent-${group.accent}`]} id={group.id}>
+            <div class="program-group__heading">
+              <GearChip icon={group.icon} size={40} />
+              <div>
+                <h3 class="program-group__title">{group.title}</h3>
+                <p class="program-group__lead">{group.lead}</p>
+              </div>
             </div>
-            <div class="grid">
-              {cards.map((program) => (
-                <ProgramCard program={program} status={statusFor(program.id)} />
-              ))}
+            <div class="grid grid--4">
+              {cards.map((program) => {
+                const m = cardStatus(program.id);
+                return <ProgramCard program={program} status={m ? `${m.label} · ${m.when}` : undefined} />;
+              })}
             </div>
           </div>
         );
       })}
     </div>
   </section>
+
+  <section class="section section--white" aria-labelledby="process-heading">
+    <div class="container split">
+      <div>
+        <p class="label">How every program works</p>
+        <h2 id="process-heading">The engineering design process</h2>
+        <p class="lead">Five steps, five colors. Every kid can engineer: we celebrate attempts, not just winners.</p>
+        <ol class="process-steps">
+          {processSteps.map((s) => (
+            <li class={`accent-${s.accent}`}>
+              <GearChip icon={s.id} size={40} />
+              <span><strong>{s.title}</strong> <span class="process-steps__line">{s.line}</span></span>
+            </li>
+          ))}
+        </ol>
+        <p><a class="button button--secondary" href="/about">About the {site.crew} <Icon name="arrow" size={18} /></a></p>
+      </div>
+      <div class="process-art">
+        <img src="/images/brand/process-wheel.png" alt="Engineering design process wheel: Ask, Research, Plan, Create, Improve. Problems today, brighter tomorrows." width="900" height="900" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--navy" aria-labelledby="subscribe-heading">
+    <div class="container subscribe-band">
+      <div>
+        <p class="label subscribe-band__label">The Crew newsletter</p>
+        <h2 id="subscribe-heading">Dates, registration windows and classroom resources, once a month.</h2>
+      </div>
+      <div class="button-row">
+        <a class="button button--gold" href={site.newsletterSignup} rel="noopener">Subscribe</a>
+        <a class="button button--on-navy" href="/newsletter">Read the latest issue</a>
+      </div>
+    </div>
+  </section>
 </SiteLayout>
 
 <style>
   .home-hero {
-    background:
-      radial-gradient(circle at 85% 15%, rgb(255 194 51 / 0.35), transparent 35%),
-      radial-gradient(circle at 10% 90%, rgb(14 159 142 / 0.25), transparent 40%),
-      var(--color-surface-alt);
-    border-bottom: 1px solid var(--color-line);
-    padding-block: var(--space-8);
+    display: grid;
+    background: var(--white);
   }
 
-  .home-hero__inner {
-    display: grid;
-    gap: var(--space-6);
+  .home-hero__text {
+    background: var(--navy);
+    color: #fff;
+    display: flex;
     align-items: center;
   }
 
-  .home-hero__shortcuts {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .home-hero__inner {
+    width: min(100% - 2 * var(--space-4), calc(var(--container) / 2));
+    margin-inline: auto;
+    padding-block: var(--space-7);
+  }
+
+  .home-hero__eyebrow {
+    color: var(--gold);
+    margin-bottom: var(--space-3);
+  }
+
+  .home-hero h1 {
+    color: #fff;
+    margin-bottom: var(--space-4);
+    max-width: 12ch;
+  }
+
+  .home-hero__lead {
+    font-size: var(--text-lg);
+    color: #d7e0ee;
+    margin-bottom: var(--space-5);
+  }
+
+  .home-hero__art {
     display: grid;
-    gap: var(--space-2);
+    place-items: center;
+    padding: var(--space-5);
+    background: var(--white);
   }
 
-  .home-hero__shortcuts a {
-    display: block;
-    padding: var(--space-3) var(--space-4);
-    background: #fff;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
-    font-weight: 700;
-    text-decoration: none;
-    color: var(--color-navy);
-  }
-
-  .home-hero__shortcuts a:hover {
-    border-color: var(--color-blue);
+  .home-hero__art :global(.scene) {
+    width: min(100%, 36rem);
   }
 
   @media (min-width: 56rem) {
+    .home-hero {
+      grid-template-columns: 1fr 1fr;
+    }
+
     .home-hero__inner {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 1.2fr);
+      margin-inline: auto 0;
+      padding-right: var(--space-6);
+      width: min(100% - 2 * var(--space-4), calc(var(--container) / 2 - var(--space-2)));
     }
   }
 
-  .opportunities {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: var(--space-3);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  .coming-up {
+    padding-top: var(--space-5);
   }
 
-  .opportunities li {
-    display: grid;
-    gap: var(--space-1);
-    padding: var(--space-4);
-    background: #fff;
+  .coming-up__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    background: var(--white);
     border-radius: var(--radius-sm);
-    border: 1px solid var(--color-line);
-    max-width: none;
+    padding: var(--space-3) var(--space-5);
+    box-shadow: var(--shadow);
   }
 
-  .opportunities a {
+  .coming-up__label {
+    margin: 0;
+    color: var(--navy);
+  }
+
+  .coming-up__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    flex: 1;
+  }
+
+  .coming-up__list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    color: var(--navy);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .coming-up__list a:hover {
+    text-decoration: underline;
+  }
+
+  .coming-up__dot {
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .coming-up__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
     font-weight: 700;
-  }
-
-  .opportunities span {
-    color: var(--color-muted);
+    text-decoration: none;
   }
 
   .program-group + .program-group {
     margin-top: var(--space-7);
   }
 
+  .program-group__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+
   .program-group__title {
+    font-family: var(--font-display);
+    font-variation-settings: 'wght' 800, 'wdth' 92;
     font-size: var(--text-2xl);
+    margin-bottom: 0.1rem;
+  }
+
+  .program-group__lead {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .process-steps {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-5) 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .process-steps li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: none;
+  }
+
+  .process-steps strong {
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .process-steps__line {
+    color: var(--muted);
+  }
+
+  .process-art img {
+    width: min(100%, 26rem);
+    margin-inline: auto;
+  }
+
+  .subscribe-band {
+    display: grid;
+    gap: var(--space-5);
+    align-items: center;
+  }
+
+  .subscribe-band h2 {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: var(--text-xl);
+    margin: 0;
+    max-width: 30ch;
+  }
+
+  .subscribe-band__label {
+    color: var(--sky);
+    margin-bottom: var(--space-2);
+  }
+
+  @media (min-width: 56rem) {
+    .subscribe-band {
+      grid-template-columns: 1fr auto;
+    }
   }
 </style>

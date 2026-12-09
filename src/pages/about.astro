@@ -1,0 +1,138 @@
+---
+import SiteLayout from '@layouts/SiteLayout.astro';
+import ProgramHero from '@components/ProgramHero.astro';
+import GearChip from '@components/GearChip.astro';
+import Scene from '@components/Scene.astro';
+import Icon from '@components/Icon.astro';
+import { audienceGroups, processSteps, site } from '@data/site';
+---
+
+<SiteLayout title="About" description="Hoosier Robotics is the public face of NSWC Crane's K–12 STEM outreach: the NSWC STEM Crew of staff, volunteers and mentors who bring hands-on engineering to southern Indiana." breadcrumb={[{ label: 'About' }]}>
+  <ProgramHero eyebrow="Who we are" title="Solving today. Building tomorrow." lead="Hoosier Robotics is the public face of NSWC Crane’s K–12 STEM outreach. Hands-on, proud of its Navy roots, and open to every kid in southern Indiana." accent="navy" icon="anchor" graphic="wheel" />
+
+  <section class="section" aria-labelledby="crew-heading">
+    <div class="container split">
+      <div class="prose">
+        <p class="label">The people</p>
+        <h2 id="crew-heading">The {site.crew}</h2>
+        <p>
+          Staff, volunteers and mentors from NSWC Crane who lend equipment, run field trips, judge the science
+          fair and coach teams through the Engineering Design Challenge. Trustworthy for schools, exciting for students.
+        </p>
+        <p><a class="button" href="/contact">Contact the Crew <Icon name="arrow" size={18} /></a></p>
+      </div>
+      <Scene id="2-4" />
+    </div>
+  </section>
+
+  <section class="section section--white" aria-labelledby="audience-heading">
+    <div class="container">
+      <p class="label">Who we serve</p>
+      <h2 id="audience-heading">Three doors in</h2>
+      <div class="grid grid--3">
+        {audienceGroups.map((g) => (
+          <div class:list={['card', `accent-${g.accent}`]}>
+            <GearChip icon={g.icon} size={44} />
+            <h3 class="audience__title">{g.title}</h3>
+            <p>{g.lead}</p>
+            <p><a href={`/programs#${g.id}`}>See programs</a></p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="process-heading">
+    <div class="container">
+      <p class="label">How we teach</p>
+      <h2 id="process-heading">Ask. Research. Plan. Create. Improve.</h2>
+      <p class="lead">Every program follows the same five steps. Each step owns a color, and each program owns one of those colors.</p>
+      <ol class="steps">
+        {processSteps.map((s, i) => (
+          <li class:list={['card', `accent-${s.accent}`]}>
+            <span class="steps__num">{i + 1}</span>
+            <GearChip icon={s.id} size={44} />
+            <h3 class="steps__title">{s.title}</h3>
+            <p>{s.line}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--white" aria-labelledby="eit-heading">
+    <div class="container split">
+      <div class="eit-art">
+        <img src="/images/brand/eit-badge.png" alt="Engineer in Training badge: NSWC STEM Crew field trips, grades 4 to 6." width="800" height="800" loading="lazy" />
+      </div>
+      <div class="prose">
+        <p class="label">Field trips</p>
+        <h2 id="eit-heading">Engineer in Training</h2>
+        <p>
+          Fourth, fifth and sixth graders spend a day as engineers in training: floating boats, testing wind tubes,
+          cooking with the sun and meeting the people who build for the Navy.
+        </p>
+        <p><a class="button button--secondary" href="/field-trips">Plan a field trip <Icon name="arrow" size={18} /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--navy" aria-labelledby="partners-heading">
+    <div class="container prose">
+      <p class="label partners__label">Partners</p>
+      <h2 id="partners-heading">Navy heritage as pride and adventure</h2>
+      <p>
+        Hoosier Robotics works with Naval Surface Warfare Center, Crane Division. Classroom lessons from{' '}
+        <a href="https://www.navsea.navy.mil/Resources/STEM/Seaworthy-STEM-Curriculum/" rel="noopener">NAVSEA’s Seaworthy STEM curriculum</a>{' '}
+        pair with our Lending Library kits, and the Navy’s{' '}
+        <a href="https://www.navalsteminterns.us/seap/" rel="noopener">SEAP internships</a> and the{' '}
+        <a href="https://www.smartscholarship.org/smart/en" rel="noopener">SMART Scholarship</a> carry students on after high school.
+      </p>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .audience__title,
+  .steps__title {
+    margin-top: var(--space-3);
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-5) 0 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+
+  .steps li {
+    position: relative;
+    max-width: none;
+  }
+
+  .steps__num {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-5);
+    font-family: var(--font-display);
+    font-variation-settings: 'wght' 850, 'wdth' 88;
+    font-size: var(--text-2xl);
+    color: var(--accent-soft);
+  }
+
+  .steps__title {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .eit-art img {
+    width: min(100%, 22rem);
+    margin-inline: auto;
+  }
+
+  .partners__label {
+    color: var(--sky);
+  }
+</style>

@@ -1,12 +1,12 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import Icon, { type IconName } from './Icon.astro';
 
 interface Props {
   resource: CollectionEntry<'resources'>;
-  as?: 'button' | 'link';
 }
 
-const { resource, as = 'link' } = Astro.props;
+const { resource } = Astro.props;
 const { title, url, type, description, status } = resource.data;
 const typeLabels: Record<typeof type, string> = {
   catalog: 'Catalog',
@@ -17,32 +17,75 @@ const typeLabels: Record<typeof type, string> = {
   social: 'Social',
   email: 'Email',
 };
-const isMail = url.startsWith('mailto:');
+const icons: Record<typeof type, IconName> = {
+  catalog: 'box',
+  pdf: 'plan',
+  form: 'plan',
+  album: 'sun',
+  external: 'book',
+  social: 'users',
+  email: 'mail',
+};
+const host = url.startsWith('mailto:') ? url.slice(7) : new URL(url).hostname.replace(/^www\./, '');
+const hostLabel = host.includes('google.com') ? (host.startsWith('docs') ? 'Google Forms' : 'Google Drive') : host.includes('goo.gl') ? 'Google Photos' : host;
 ---
 
-<div class="resource-link">
-  <a class:list={as === 'button' ? ['button', 'button--secondary'] : undefined} href={url} rel={isMail ? undefined : 'noopener'}>
-    {title}
-    <span class="resource-link__type">({typeLabels[type]}{status === 'historical' ? ', archived' : ''})</span>
-  </a>
-  {description && <p class="resource-link__description">{description}</p>}
-</div>
+<a class="resource-link" href={url} rel="noopener">
+  <span class="resource-link__icon"><Icon name={icons[type]} size={22} /></span>
+  <span class="resource-link__text">
+    <span class="resource-link__title">{title}</span>
+    <span class="resource-link__meta">
+      {typeLabels[type]} · {hostLabel}{status === 'historical' ? ' · archived' : ''}
+    </span>
+    {description && <span class="resource-link__desc">{description}</span>}
+  </span>
+  <Icon name="ext" size={18} class="resource-link__ext" />
+</a>
 
 <style>
-  .resource-link__type {
-    font-weight: 400;
-    color: var(--color-muted);
-    margin-left: 0.25em;
+  .resource-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--navy);
+    transition: border-color 120ms ease, background 120ms ease;
   }
 
-  .button .resource-link__type {
-    color: inherit;
-    opacity: 0.8;
+  .resource-link:hover {
+    border-color: var(--navy);
+    color: var(--navy);
   }
 
-  .resource-link__description {
-    margin: var(--space-1) 0 0;
-    color: var(--color-muted);
+  .resource-link__icon {
+    display: grid;
+    place-items: center;
+    color: var(--navy);
+  }
+
+  .resource-link__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .resource-link__title {
+    font-weight: 700;
+  }
+
+  .resource-link__meta,
+  .resource-link__desc {
     font-size: var(--text-sm);
+    color: var(--muted);
+  }
+
+  .resource-link :global(.resource-link__ext) {
+    color: var(--muted);
   }
 </style>

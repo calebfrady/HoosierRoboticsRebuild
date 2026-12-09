@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Hoosier Robotics Crew Badge, reversed">
+  <path d="M90.82 53.86L98.33 58.10L97.05 63.67L88.45 64.23L85.10 71.19L90.03 78.27L86.46 82.73L78.47 79.51L72.43 84.32L73.80 92.83L68.65 95.31L62.84 88.94L55.32 90.65L52.86 98.92L47.14 98.92L44.68 90.65L37.16 88.94L31.35 95.31L26.20 92.83L27.57 84.32L21.53 79.51L13.54 82.73L9.97 78.27L14.90 71.19L11.55 64.23L2.95 63.67L1.67 58.10L9.18 53.86L9.18 46.14L1.67 41.90L2.95 36.33L11.55 35.77L14.90 28.81L9.97 21.73L13.54 17.27L21.53 20.49L27.57 15.68L26.20 7.17L31.35 4.69L37.16 11.06L44.68 9.35L47.14 1.08L52.86 1.08L55.32 9.35L62.84 11.06L68.65 4.69L73.80 7.17L72.43 15.68L78.47 20.49L86.46 17.27L90.03 21.73L85.10 28.81L88.45 35.77L97.05 36.33L98.33 41.90L90.82 46.14Z" fill="#ffffff"/>
+  <circle cx="50" cy="50" r="38" fill="#fff"/>
+  <path d="M52.17 19.08A31 31 0 0 1 78.74 38.38" stroke="#E22321" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M80.08 42.51A31 31 0 0 1 69.93 73.74" stroke="#F57C14" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M66.42 76.29A31 31 0 0 1 33.58 76.29" stroke="#FBC814" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M30.07 73.74A31 31 0 0 1 19.92 42.51" stroke="#209C3F" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M21.26 38.38A31 31 0 0 1 47.83 19.08" stroke="#0170D5" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <g fill="none" stroke="#0B2F5A" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="50" cy="35" r="4"/>
+    <path d="M50 39v28"/>
+    <path d="M41 46h18"/>
+    <path d="M35 57a15 15 0 0 0 30 0"/>
+    <path d="M35 57l-3.5-2.5M35 57l3.5-2.5M65 57l3.5-2.5M65 57l-3.5-2.5"/>
+  </g>
+</svg>

@@ -5,7 +5,8 @@ import ProgramHero from '@components/ProgramHero.astro';
 import EventDates from '@components/EventDates.astro';
 import RegistrationAction from '@components/RegistrationAction.astro';
 import ResourceLink from '@components/ResourceLink.astro';
-import { featuredSeason, seasonStatusLabels } from '@lib/seasons';
+import Scene from '@components/Scene.astro';
+import { featuredSeason, seasonStatusChip } from '@lib/seasons';
 import { formatMonth } from '@lib/dates';
 import { site } from '@data/site';
 
@@ -15,63 +16,98 @@ const season = featuredSeason(seasons, 'summer-camp')!;
 const resources = await getEntries(season.data.resources);
 const album = resources.find((r) => r.data.type === 'album');
 const registration = season.data.registrations[0];
+const { accent, icon } = program.data;
+const title = `Summer Camp ${season.data.year}`;
 ---
 
-<SiteLayout title={`${program.data.title} ${season.data.year}`} description={program.data.description}>
-  <ProgramHero eyebrow={`${season.data.year} season · ${seasonStatusLabels[season.data.status]}`} title={`Summer Camp ${season.data.year}`} lead={season.data.summary} accent={program.data.accent}>
+<SiteLayout title={title} description={program.data.description} breadcrumb={[{ label: 'Programs', href: '/programs' }, { label: program.data.title }]}>
+  <ProgramHero eyebrow={`${season.data.year} season`} title="Build it. Code it. Launch it." lead={season.data.summary} accent={accent} icon={icon} status={seasonStatusChip(season)} scene={program.data.heroScene}>
     <div class="button-row" slot="actions">
-      <a class="button button--secondary" href="#registration">Registration status</a>
-      <a class="button button--secondary" href="/newsletter">Get the announcement by newsletter</a>
+      <a class="button" href="#registration">Registration status</a>
+      <a class="button button--secondary" href={site.newsletterSignup} rel="noopener">Get the announcement by email</a>
     </div>
-    <EventDates slot="aside" season={season} heading="Season at a glance">
-      <p>Camps run daily from 9 a.m. to 2 p.m.</p>
-    </EventDates>
   </ProgramHero>
 
-  <section id="registration" class="section" aria-labelledby="registration-heading">
-    <div class="container">
-      <h2 id="registration-heading">Registration</h2>
-      <p class="lead">
-        Registration is a separate window from camp itself. Sign up during the window below; camp sessions run later in the summer.
-      </p>
+  <section id="registration" class:list={['section', `accent-${accent}`]} aria-labelledby="registration-heading">
+    <div class="container split">
+      <div>
+        <p class="label">Registration</p>
+        <h2 id="registration-heading">Two different windows</h2>
+        <p class="lead">Registration is one week in April. Camp itself runs later in the summer.</p>
+        <div class="card">
+          <h3>Camp registration</h3>
+          {registration ? <RegistrationAction registration={registration} verb="Register for camp" /> : <p>Registration details will be announced.</p>}
+        </div>
+      </div>
       <div class="card">
-        {registration ? <RegistrationAction registration={registration} verb="Register for camp" /> : <p>Registration details will be announced.</p>}
+        <EventDates season={season} heading="Season at a glance">
+          <p class="hours">Camps run daily, 9 a.m.–2 p.m. ({site.timeZoneLabel}).</p>
+        </EventDates>
       </div>
     </div>
   </section>
 
-  <section class="section section--alt" aria-labelledby="sessions-heading">
-    <div class="container prose">
-      <h2 id="sessions-heading">Sessions</h2>
-      {season.data.infoReleaseMonth ? (
-        <p>
-          Session dates, age groups, locations, and what to bring will be posted in {formatMonth(season.data.infoReleaseMonth)}.
-        </p>
-      ) : (
-        <p>Session details will be posted here when confirmed.</p>
-      )}
-      <p>Every camp day runs from 9 a.m. to 2 p.m. Eastern time.</p>
+  <section class:list={['section', 'section--white', `accent-${accent}`]} aria-labelledby="sessions-heading">
+    <div class="container split split--reverse">
+      <Scene id="3-2" />
+      <div class="prose">
+        <p class="label">Sessions</p>
+        <h2 id="sessions-heading">What campers do</h2>
+        <p>Build, code and experiment with engineers and educators. Robots, rockets, circuits and a showcase for families at the end.</p>
+        {season.data.infoReleaseMonth ? (
+          <p>Session dates, age groups, locations and what to bring are posted here in {formatMonth(season.data.infoReleaseMonth)}.</p>
+        ) : (
+          <p>Session details are posted here when confirmed.</p>
+        )}
+      </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="parents-heading">
-    <div class="container prose">
-      <h2 id="parents-heading">For parents and guardians</h2>
-      <p>
-        Once sessions are announced, this page will list the location, drop-off and pickup instructions, what to bring,
-        and any fees. Questions in the meantime can go to
-        <a href={`mailto:${site.email.general}?subject=Summer%20camp%20question`}>{site.email.general}</a>.
-      </p>
+  <section class:list={['section', `accent-${accent}`]} aria-labelledby="launch-heading">
+    <div class="container split">
+      <div class="prose">
+        <p class="label">Every day, 9 a.m.–2 p.m.</p>
+        <h2 id="launch-heading">Launch it</h2>
+        <p>Each day ends with something that moves, lights up or flies. Campers keep a build log and present their best test to the group.</p>
+      </div>
+      <Scene id="3-3" />
+    </div>
+  </section>
+
+  <section class:list={['section', 'section--white', `accent-${accent}`]} aria-labelledby="parents-heading">
+    <div class="container split split--reverse">
+      <Scene id="3-5" />
+      <div class="prose">
+        <p class="label">Parent logistics</p>
+        <h2 id="parents-heading">Morning drop-off</h2>
+        <p>
+          Once sessions are announced this section lists the location, drop-off and pickup instructions, what to bring
+          and any fees. Questions in the meantime go to{' '}
+          <a href={`mailto:${site.email.general}?subject=Summer%20camp%20question`}>{site.email.general}</a>.
+        </p>
+      </div>
     </div>
   </section>
 
   {album && (
-    <section class="section section--alt" aria-labelledby="gallery-heading">
-      <div class="container">
-        <h2 id="gallery-heading">Past camps</h2>
-        <p>See what campers built in previous summers.</p>
-        <ResourceLink resource={album} as="button" />
+    <section class:list={['section', `accent-${accent}`]} aria-labelledby="gallery-heading">
+      <div class="container split">
+        <div class="prose">
+          <p class="label">Family showcase</p>
+          <h2 id="gallery-heading">Past camps</h2>
+          <p>See what campers built in previous summers.</p>
+          <ResourceLink resource={album} />
+        </div>
+        <Scene id="3-4" />
       </div>
     </section>
   )}
 </SiteLayout>
+
+<style>
+  .hours {
+    margin: var(--space-4) 0 0;
+    font-weight: 600;
+    color: var(--navy);
+  }
+</style>

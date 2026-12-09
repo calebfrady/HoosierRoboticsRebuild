@@ -3,6 +3,8 @@ import { getCollection, getEntry } from 'astro:content';
 import SiteLayout from '@layouts/SiteLayout.astro';
 import ProgramHero from '@components/ProgramHero.astro';
 import ResourceLink from '@components/ResourceLink.astro';
+import Scene from '@components/Scene.astro';
+import Icon from '@components/Icon.astro';
 import { site } from '@data/site';
 
 const program = (await getEntry('programs', 'lending-library'))!;
@@ -12,69 +14,103 @@ const seaworthy = (await getEntry('programs', 'seaworthy-stem'))!;
 const contacts = (await getCollection('contacts', ({ data }) => data.status === 'published' && data.topics.includes('Lending Library'))).sort(
   (a, b) => a.data.order - b.data.order,
 );
+const { accent, icon } = program.data;
 ---
 
-<SiteLayout title={program.data.title} description={program.data.description}>
-  <ProgramHero eyebrow="For educators" title={program.data.title} lead={program.data.description} accent={program.data.accent}>
+<SiteLayout title={program.data.title} description={program.data.description} breadcrumb={[{ label: 'Programs', href: '/programs' }, { label: program.data.title }]}>
+  <ProgramHero eyebrow="For educators" title="Borrow it. Teach it. Bring it back." lead="Robotics kits, sensors and classroom STEM equipment, lent to schools at no cost." accent={accent} icon={icon} scene={program.data.heroScene}>
     <div class="button-row" slot="actions">
-      <a class="button" href={catalog.data.url} rel="noopener">Browse the catalog<span class="visually-hidden"> (external site)</span></a>
-      <a class="button button--secondary" href={guide.data.url} rel="noopener">Open the grade-level guide (PDF)</a>
+      <a class="button button--on-color" href={catalog.data.url} rel="noopener">Browse the catalog <Icon name="ext" size={18} /><span class="visually-hidden"> (external site)</span></a>
+      <a class="button button--secondary hero-secondary" href="#guide">Grade-level guide</a>
     </div>
   </ProgramHero>
 
-  <section class="section" aria-labelledby="how-heading">
-    <div class="container prose">
-      <h2 id="how-heading">How the Lending Library works</h2>
-      <p>
-        The Lending Library is a shared collection of robotics kits, coding tools, sensors, and engineering materials
-        that educators can check out for their classrooms. Browse what is available in the catalog, request the items
-        you want, and return them when your unit wraps up.
-      </p>
-      <ol>
-        <li>Search the catalog for kits by grade band or topic.</li>
-        <li>Place a request through the catalog for the dates you need.</li>
-        <li>Coordinate pickup or delivery and return with the team.</li>
-      </ol>
+  <section class:list={['section', `accent-${accent}`]} aria-labelledby="how-heading">
+    <div class="container split">
+      <div class="prose">
+        <p class="label">Program overview</p>
+        <h2 id="how-heading">How the Lending Library works</h2>
+        <ol>
+          <li><strong>Browse</strong> the catalog for kits by grade band or topic.</li>
+          <li><strong>Request</strong> the items you want for the dates you need.</li>
+          <li><strong>Teach</strong> with them, then return the kit when your unit wraps up.</li>
+        </ol>
+        <ResourceLink resource={catalog} />
+      </div>
+      <Scene id="1-2" />
     </div>
   </section>
 
-  <section class="section section--alt" aria-labelledby="guide-heading">
-    <div class="container">
-      <h2 id="guide-heading">Grade-level equipment guide</h2>
-      <p class="lead">Not sure where to start? The guide suggests materials by grade band and points you to matching catalog entries.</p>
-      <div class="grid grid--2">
-        <div class="card">
-          <h3>Suggested materials</h3>
-          <ResourceLink resource={guide} as="button" />
-        </div>
-        <div class="card">
-          <h3>Catalog</h3>
-          <ResourceLink resource={catalog} as="button" />
-        </div>
+  <section id="guide" class:list={['section', 'section--white', `accent-${accent}`]} aria-labelledby="guide-heading">
+    <div class="container split split--reverse">
+      <Scene id="1-3" />
+      <div class="prose">
+        <p class="label">Not sure where to start?</p>
+        <h2 id="guide-heading">Grade-level equipment guide</h2>
+        <p>Suggested materials by grade band, each pointing to a matching catalog entry.</p>
+        <ResourceLink resource={guide} />
+        <p class="pair">
+          Pair a loan with the free <a href={seaworthy.data.href} rel="noopener">Seaworthy STEM curriculum</a> from NAVSEA for ready-made lesson plans.
+        </p>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="logistics-heading">
-    <div class="container prose">
-      <h2 id="logistics-heading">Borrowing logistics</h2>
-      <p>
-        Loan length, pickup and delivery options, eligible schools, and return steps are confirmed with you when you
-        request an item. Email the team with your school, grade level, and preferred dates and we will help you plan.
-      </p>
-      <p>Pair a loan with the free <a href={seaworthy.data.href} rel="noopener">Seaworthy STEM curriculum</a> from NAVSEA for ready-made lesson plans.</p>
+  <section class:list={['section', `accent-${accent}`]} aria-labelledby="logistics-heading">
+    <div class="container split">
+      <div class="prose">
+        <p class="label">Borrowing logistics</p>
+        <h2 id="logistics-heading">Delivered to your school</h2>
+        <p>
+          Loan length, pickup or delivery, eligible schools and return steps are confirmed with you when you request
+          a kit. Tell us your school, grade level and preferred dates and the Crew will plan around your unit.
+        </p>
+      </div>
+      <Scene id="1-4" />
     </div>
   </section>
 
-  <section class="section section--alt" aria-labelledby="contact-heading">
+  <section class:list={['section', 'section--white', `accent-${accent}`]} aria-labelledby="care-heading">
+    <div class="container split split--reverse">
+      <Scene id="1-5" />
+      <div class="prose">
+        <p class="label">Returns and kit care</p>
+        <h2 id="care-heading">Everything in its place</h2>
+        <p>Each kit ships with a checklist. Count the pieces back in, note anything that broke, and the next class gets a complete kit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class:list={['section', `accent-${accent}`]} aria-labelledby="contact-heading">
     <div class="container">
-      <h2 id="contact-heading">Questions</h2>
-      <p class="copyable">
-        Email <a href={`mailto:${site.email.general}?subject=Lending%20Library%20question`}>{site.email.general}</a>
-      </p>
-      {contacts.length > 0 && (
-        <p>Your contact: {contacts.map((c) => c.data.name).join(', ')}. See the <a href="/contact">contact page</a> for the full team.</p>
-      )}
+      <div class="card">
+        <h2 id="contact-heading">Questions about a loan</h2>
+        <p>
+          Email <a href={`mailto:${site.email.general}?subject=Lending%20Library%20question`}>{site.email.general}</a>
+          {contacts.length > 0 && <span> · your contact is {contacts.map((c) => c.data.name).join(', ')}</span>}.
+          See the <a href="/contact">contact page</a> for the whole Crew.
+        </p>
+      </div>
     </div>
   </section>
 </SiteLayout>
+
+<style>
+  .hero-secondary {
+    color: var(--on-accent);
+    border-color: currentColor;
+  }
+
+  .hero-secondary:hover {
+    background: rgb(255 255 255 / 0.2);
+    color: var(--on-accent);
+  }
+
+  .prose :global(.resource-link) {
+    margin-block: var(--space-4);
+  }
+
+  .pair {
+    margin-top: var(--space-4);
+  }
+</style>

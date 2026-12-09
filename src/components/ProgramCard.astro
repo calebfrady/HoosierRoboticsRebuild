@@ -1,35 +1,43 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import GearChip from './GearChip.astro';
+import Icon from './Icon.astro';
 
 interface Props {
   program: CollectionEntry<'programs'>;
-  /** Optional status line, e.g. the current season's next date. */
+  /** Optional status line sourced from the active season. */
   status?: string;
   headingLevel?: 'h2' | 'h3';
+  compact?: boolean;
 }
 
-const { program, status, headingLevel = 'h3' } = Astro.props;
-const { title, description, href, primaryAction, accent, kind, art } = program.data;
+const { program, status, headingLevel = 'h3', compact = false } = Astro.props;
+const { title, shortDescription, href, primaryAction, accent, kind, audienceLabel, icon, cta } = program.data;
 const Heading = headingLevel;
 const isExternal = kind === 'resource';
-const cardHref = kind === 'resource' ? primaryAction.href : href;
+const cardHref = isExternal ? primaryAction.href : href;
+const dark = isExternal || kind === 'page';
+const routeLabel = isExternal ? 'External · NAVSEA' : href.toUpperCase();
 ---
 
-<article class:list={['program-card', 'card', `accent-${accent}`]}>
-  <div class="program-card__art" aria-hidden={art ? undefined : 'true'}>
-    {art ? <img src={art.src} alt={art.alt} loading="lazy" /> : <span class="program-card__glyph">{title.charAt(0)}</span>}
+<article class:list={['program-card', `accent-${accent}`, dark && 'program-card--navy', compact && 'program-card--compact']}>
+  <div class="program-card__top">
+    <GearChip icon={icon} color={dark ? '#fff' : 'var(--accent)'} iconColor={dark ? 'var(--navy)' : 'var(--on-accent)'} size={44} />
+    <span class="label program-card__route">{routeLabel}</span>
   </div>
-  <div class="program-card__body">
-    <Heading class="program-card__title">
-      <a href={cardHref} rel={isExternal ? 'noopener' : undefined}>
-        {title}
-        {isExternal && <span class="visually-hidden"> (external site)</span>}
-      </a>
-    </Heading>
-    {status && <p class="program-card__status">{status}</p>}
-    <p class="program-card__description">{description}</p>
-    <p class="program-card__action" aria-hidden="true">{kind === 'resource' ? primaryAction.label : `Go to ${title}`} →</p>
-  </div>
+  <Heading class="program-card__title">
+    <a href={cardHref} rel={isExternal ? 'noopener' : undefined}>
+      {title}
+      {isExternal && <span class="visually-hidden"> (external site)</span>}
+    </a>
+  </Heading>
+  <p class="program-card__audience"><span class="pill">{audienceLabel}</span></p>
+  {status && <p class="program-card__status">{status}</p>}
+  {!compact && <p class="program-card__description">{shortDescription}</p>}
+  <p class="program-card__cta" aria-hidden="true">
+    {cta}
+    <Icon name={isExternal ? 'ext' : 'arrow'} size={18} />
+  </p>
 </article>
 
 <style>
@@ -37,47 +45,44 @@ const cardHref = kind === 'resource' ? primaryAction.href : href;
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: 0;
-    overflow: hidden;
-    border-top: 6px solid var(--accent);
+    background: var(--white);
+    border-radius: var(--radius);
+    border-top: 4px solid var(--accent);
+    padding: var(--space-5);
+    box-shadow: var(--shadow);
     transition: transform 150ms ease, box-shadow 150ms ease;
   }
 
   .program-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 2px 4px rgb(20 33 61 / 0.1), 0 14px 32px rgb(20 33 61 / 0.14);
+    box-shadow: 0 2px 4px rgb(10 31 61 / 0.08), 0 16px 36px rgb(10 31 61 / 0.14);
   }
 
   .program-card:focus-within {
-    outline: 3px solid var(--color-focus);
+    outline: 3px solid var(--gold);
     outline-offset: 3px;
   }
 
-  .program-card__art {
-    background: var(--accent-soft);
-    min-height: 7rem;
-    display: grid;
-    place-items: center;
+  .program-card--navy {
+    background: var(--navy);
+    border-top-color: var(--navy);
+    color: #fff;
   }
 
-  .program-card__art img {
-    width: 100%;
-    height: 10rem;
-    object-fit: cover;
-  }
-
-  .program-card__glyph {
-    font-size: 3rem;
-    font-weight: 900;
-    color: var(--accent);
-    opacity: 0.9;
-  }
-
-  .program-card__body {
-    padding: var(--space-5);
+  .program-card__top {
     display: flex;
-    flex-direction: column;
-    flex: 1;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .program-card__route {
+    padding-top: 0.3rem;
+  }
+
+  .program-card--navy .program-card__route {
+    color: #b9c6db;
   }
 
   .program-card__title {
@@ -85,21 +90,34 @@ const cardHref = kind === 'resource' ? primaryAction.href : href;
     margin-bottom: var(--space-2);
   }
 
-  /* Make the whole card the click target while keeping one real link. */
   .program-card__title a {
-    color: var(--color-navy);
+    color: var(--navy);
     text-decoration: none;
   }
 
+  .program-card--navy .program-card__title a {
+    color: #fff;
+  }
+
+  /* The whole card is the click target; the title holds the one real link. */
   .program-card__title a::after {
     content: '';
     position: absolute;
     inset: 0;
+    border-radius: inherit;
   }
 
   .program-card__title a:focus-visible {
     outline: none;
-    box-shadow: none;
+  }
+
+  .program-card__audience {
+    margin-bottom: var(--space-3);
+  }
+
+  .program-card--navy .pill {
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
   }
 
   .program-card__status {
@@ -109,14 +127,33 @@ const cardHref = kind === 'resource' ? primaryAction.href : href;
     margin-bottom: var(--space-2);
   }
 
+  .accent-yellow .program-card__status { color: #9a6700; }
+  .accent-sky .program-card__status { color: #1b6fb0; }
+  .program-card--navy .program-card__status { color: var(--sky); }
+
   .program-card__description {
-    color: var(--color-muted);
+    color: var(--muted);
     flex: 1;
   }
 
-  .program-card__action {
-    margin: 0;
+  .program-card--navy .program-card__description {
+    color: #d7e0ee;
+  }
+
+  .program-card__cta {
+    margin: var(--space-3) 0 0;
     font-weight: 700;
-    color: var(--accent);
+    color: var(--navy);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+
+  .program-card--navy .program-card__cta {
+    color: var(--sky);
+  }
+
+  .program-card--compact .program-card__cta {
+    margin-top: var(--space-2);
   }
 </style>

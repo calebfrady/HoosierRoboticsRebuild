@@ -1,13 +1,24 @@
 {
-  "title": "Internships and Scholarships",
+  "title": "Internships & Scholarships",
   "shortTitle": "Internships",
   "description": "In-school and summer internships for high school students, plus the SMART Scholarship for college-bound STEM majors.",
+  "shortDescription": "In-school internship, SEAP summer internship and SMART.",
   "kind": "program",
   "group": "students-families",
-  "audience": ["students", "families"],
+  "audience": [
+    "students",
+    "families"
+  ],
+  "audienceLabel": "High school+",
+  "icon": "brief",
+  "accent": "yellow",
+  "heroScene": "7-1",
   "href": "/internships",
   "legacyPath": "/internships",
-  "primaryAction": { "label": "Explore opportunities", "href": "/internships" },
-  "order": 70,
-  "accent": "green"
+  "primaryAction": {
+    "label": "Explore opportunities",
+    "href": "/internships"
+  },
+  "cta": "Explore opportunities",
+  "order": 70
 }

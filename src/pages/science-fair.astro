@@ -5,7 +5,8 @@ import ProgramHero from '@components/ProgramHero.astro';
 import EventDates from '@components/EventDates.astro';
 import RegistrationAction from '@components/RegistrationAction.astro';
 import ResultsList from '@components/ResultsList.astro';
-import { featuredSeason, seasonStatusLabels } from '@lib/seasons';
+import Scene from '@components/Scene.astro';
+import { featuredSeason, seasonStatusChip } from '@lib/seasons';
 import { site } from '@data/site';
 
 const program = (await getEntry('programs', 'science-fair'))!;
@@ -16,54 +17,83 @@ const archiveYears = [...new Set(results.filter((r) => r.data.status === 'publis
   .filter((y) => y !== season.data.year)
   .sort((a, b) => b - a);
 const submission = season.data.registrations[0];
+const { accent, icon } = program.data;
+const title = `${program.data.title} ${season.data.year}`;
 ---
 
-<SiteLayout title={`${program.data.title} ${season.data.year}`} description={program.data.description}>
-  <ProgramHero eyebrow={`${season.data.year} · ${seasonStatusLabels[season.data.status]}`} title={`${program.data.title} ${season.data.year}`} lead={season.data.summary} accent={program.data.accent}>
+<SiteLayout title={title} description={program.data.description} breadcrumb={[{ label: 'Programs', href: '/programs' }, { label: program.data.title }]}>
+  <ProgramHero eyebrow={`${season.data.year} · middle and high school`} title="NSWC Crane Science Fair" lead={season.data.summary} accent={accent} icon={icon} status={seasonStatusChip(season)} scene={program.data.heroScene}>
     <div class="button-row" slot="actions">
-      <a class="button button--secondary" href="#submissions">Submission status</a>
-      <a class="button button--secondary" href="#results-2026">Past winners</a>
+      <a class="button button--on-color" href="#submissions">Submission status</a>
+      <a class="button button--on-navy" href={`#results-${archiveYears[0] ?? ''}`}>Past winners</a>
     </div>
-    <EventDates slot="aside" season={season} />
   </ProgramHero>
 
-  <section id="submissions" class="section" aria-labelledby="submissions-heading">
-    <div class="container">
-      <h2 id="submissions-heading">Submissions</h2>
+  <section id="submissions" class:list={['section', `accent-${accent}`]} aria-labelledby="submissions-heading">
+    <div class="container split">
+      <div>
+        <p class="label">Submissions</p>
+        <h2 id="submissions-heading">Enter a project</h2>
+        <div class="card">
+          <h3>Project submission</h3>
+          {submission ? <RegistrationAction registration={submission} verb="Submit a project" /> : <p>Submission details will be announced.</p>}
+        </div>
+      </div>
       <div class="card">
-        {submission ? <RegistrationAction registration={submission} verb="Submit a project" /> : <p>Submission details will be announced.</p>}
+        <EventDates season={season} />
       </div>
     </div>
   </section>
 
-  <section class="section section--alt" aria-labelledby="eligibility-heading">
-    <div class="container prose">
-      <h2 id="eligibility-heading">Who can enter</h2>
-      <p>
-        The fair has middle school and high school divisions judged by NSWC Crane scientists and engineers. Participant
-        rules, the judging rubric, location, and the day's schedule are published with the submission guidelines.
-      </p>
-      <p>
-        Teachers and parents with questions can email
-        <a href={`mailto:${site.email.general}?subject=Science%20fair%20question`}>{site.email.general}</a>.
-      </p>
+  <section class:list={['section', 'section--white', `accent-${accent}`]} aria-labelledby="eligibility-heading">
+    <div class="container split split--reverse">
+      <Scene id="4-5" />
+      <div class="prose">
+        <p class="label">Eligibility and timeline</p>
+        <h2 id="eligibility-heading">Who can enter</h2>
+        <p>
+          Middle school and high school divisions, judged by NSWC Crane scientists and engineers. Participant rules,
+          the judging rubric, location and the day's schedule are published with the submission guidelines.
+        </p>
+        <p>Teachers and parents with questions can email <a href={`mailto:${site.email.general}?subject=Science%20fair%20question`}>{site.email.general}</a>.</p>
+      </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="guidelines-heading">
-    <div class="container prose">
-      <h2 id="guidelines-heading">Guidelines and resources</h2>
-      <p>Submission guidelines, project templates, and the entry form for {season.data.year} will be linked here when they are released.</p>
+  <section class:list={['section', `accent-${accent}`]} aria-labelledby="guidelines-heading">
+    <div class="container split">
+      <div class="prose">
+        <p class="label">Guidelines</p>
+        <h2 id="guidelines-heading">Run the experiment</h2>
+        <p>Submission guidelines, project templates and the entry form for {season.data.year} are linked here when they are released.</p>
+      </div>
+      <Scene id="4-2" />
+    </div>
+  </section>
+
+  <section class:list={['section', 'section--white', `accent-${accent}`]} aria-labelledby="resources-heading">
+    <div class="container split split--reverse">
+      <Scene id="4-3" />
+      <div class="prose">
+        <p class="label">Submission resources</p>
+        <h2 id="resources-heading">Show the data</h2>
+        <p>Clear charts, a tested hypothesis and an honest conclusion carry more weight than a flashy board. Judges score the process, not just the result.</p>
+      </div>
     </div>
   </section>
 
   {archiveYears.length > 0 && (
-    <section class="section section--alt" aria-labelledby="archive-heading">
-      <div class="container">
-        <h2 id="archive-heading">Past results</h2>
-        {archiveYears.map((year) => (
-          <ResultsList results={results} year={year} eventName="Science Fair" />
-        ))}
+    <section class:list={['section', `accent-${accent}`]} aria-labelledby="archive-heading">
+      <div class="container split">
+        <div>
+          <h2 id="archive-heading" class="visually-hidden">Past results</h2>
+          {archiveYears.map((year) => (
+            <div class="card">
+              <ResultsList results={results} year={year} eventName="NSWC Crane Science Fair" />
+            </div>
+          ))}
+        </div>
+        <Scene id="4-4" />
       </div>
     </section>
   )}

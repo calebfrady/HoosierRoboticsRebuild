@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
 
 interface Props {
   contact: CollectionEntry<'contacts'>;
@@ -10,48 +11,71 @@ const { name, role, email, phone, topics, portrait } = contact.data;
 const prettyPhone = phone ? `(${phone.slice(2, 5)}) ${phone.slice(5, 8)}-${phone.slice(8)}` : undefined;
 ---
 
-<article class="contact-card card">
-  {portrait?.approved && <img class="contact-card__portrait" src={portrait.src} alt={portrait.alt} width="96" height="96" loading="lazy" />}
-  <h3>{name}</h3>
-  {role && <p class="contact-card__role">{role}</p>}
-  {topics.length > 0 && (
-    <p class="contact-card__topics">
-      <span class="visually-hidden">Contact for: </span>
-      {topics.join(' · ')}
-    </p>
+<article class="contact-card">
+  {portrait?.approved ? (
+    <img class="contact-card__portrait" src={portrait.src} alt={portrait.alt} width="56" height="56" loading="lazy" />
+  ) : (
+    <span class="contact-card__avatar" aria-hidden="true"><Icon name="users" size={24} /></span>
   )}
-  <address>
-    {email && (
-      <p class="copyable">
-        <a href={`mailto:${email}`}>{email}</a>
+  <div class="contact-card__body">
+    <h3 class="contact-card__name">{name}</h3>
+    {role && <p class="contact-card__role">{role}</p>}
+    {topics.length > 0 && (
+      <p class="contact-card__topics">
+        <span class="visually-hidden">Contact for: </span>
+        {topics.join(' · ')}
       </p>
     )}
-    {phone && prettyPhone && (
-      <p>
-        <a href={`tel:${phone}`}>{prettyPhone}</a>
-      </p>
-    )}
-  </address>
+    <address>
+      {email && <p><a href={`mailto:${email}`}>{email}</a></p>}
+      {phone && prettyPhone && <p><a href={`tel:${phone}`}>{prettyPhone}</a></p>}
+    </address>
+  </div>
 </article>
 
 <style>
+  .contact-card {
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-start;
+    background: var(--paper);
+    border-radius: var(--radius);
+    padding: var(--space-5);
+  }
+
   .contact-card__portrait {
     border-radius: 50%;
-    margin-bottom: var(--space-3);
+    flex: none;
+  }
+
+  .contact-card__avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--line);
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  .contact-card__name {
+    margin-bottom: var(--space-1);
   }
 
   .contact-card__role {
-    font-weight: 700;
-    color: var(--color-teal);
+    color: var(--muted);
     margin-bottom: var(--space-2);
   }
 
   .contact-card__topics {
-    color: var(--color-muted);
+    color: var(--muted);
     font-size: var(--text-sm);
+    margin-bottom: var(--space-2);
   }
 
   .contact-card address p {
-    margin-bottom: var(--space-2);
+    margin: 0 0 var(--space-1);
+    font-weight: 600;
   }
 </style>

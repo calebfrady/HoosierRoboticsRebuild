@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '@layouts/SiteLayout.astro';
+import ProgramHero from '@components/ProgramHero.astro';
+import ProgramCard from '@components/ProgramCard.astro';
+import GearChip from '@components/GearChip.astro';
+import { audienceGroups } from '@data/site';
+import { featuredSeason, nextMilestone } from '@lib/seasons';
+
+const programs = (await getCollection('programs', ({ data }) => data.status === 'published')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const seasons = await getCollection('seasons');
+const statusFor = (p: (typeof programs)[number]) => {
+  const s = featuredSeason(seasons, p.id);
+  const m = s ? nextMilestone(s, p.data.shortTitle ?? p.data.title, p.data.accent, p.data.href) : undefined;
+  return m ? `${m.label} · ${m.when}` : undefined;
+};
+---
+
+<SiteLayout title="Programs" description="Every Hoosier Robotics program in one place: Lending Library, Engineer in Training field trips, Summer Camp, NSWC Crane Science Fair, Engineering Design Challenge, internships and the newsletter." breadcrumb={[{ label: 'Programs' }]}>
+  <ProgramHero eyebrow="Seven programs, one system" title="Programs" lead="Each program owns one color from the engineering design process, so you always know where you are." accent="navy" icon="gear" graphic="wheel" />
+
+  <section class="section" aria-labelledby="all-heading">
+    <div class="container">
+      <h2 id="all-heading" class="visually-hidden">All programs by audience</h2>
+      {audienceGroups.map((group) => {
+        const cards = programs.filter((p) => p.data.group === group.id);
+        return (
+          <div class:list={['group', `accent-${group.accent}`]} id={group.id}>
+            <div class="group__heading">
+              <GearChip icon={group.icon} size={40} />
+              <div>
+                <h3 class="group__title">{group.title}</h3>
+                <p class="group__lead">{group.lead}</p>
+              </div>
+            </div>
+            <div class="grid grid--3">
+              {cards.map((program) => (
+                <ProgramCard program={program} status={statusFor(program)} />
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .group + .group {
+    margin-top: var(--space-7);
+  }
+
+  .group__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+
+  .group__title {
+    font-family: var(--font-display);
+    font-variation-settings: 'wght' 800, 'wdth' 92;
+    font-size: var(--text-2xl);
+    margin-bottom: 0.1rem;
+  }
+
+  .group__lead {
+    color: var(--muted);
+    margin: 0;
+  }
+</style>

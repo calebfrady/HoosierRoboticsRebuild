@@ -1,52 +1,123 @@
 ---
+import GearChip from './GearChip.astro';
+import Scene from './Scene.astro';
+import type { IconName } from './Icon.astro';
+
+type Accent = 'red' | 'orange' | 'yellow' | 'green' | 'blue' | 'sky' | 'navy';
+
 interface Props {
   eyebrow?: string;
   title: string;
   lead?: string;
-  accent?: 'blue' | 'orange' | 'teal' | 'yellow' | 'green' | 'purple' | 'red' | 'navy';
+  accent?: Accent;
+  icon?: IconName;
+  /** Explicit status chip, e.g. { label: 'Details in January', tone: 'info' }. */
+  status?: { label: string; tone: 'open' | 'upcoming' | 'info' | 'closed' };
+  /** Scene id from the illustration library, shown on a white plate. */
+  scene?: string;
+  /** Fixed brand graphic instead of a scene. */
+  graphic?: 'wheel' | 'eit';
 }
 
-const { eyebrow, title, lead, accent = 'blue' } = Astro.props;
+const { eyebrow, title, lead, accent = 'navy', icon, status, scene, graphic } = Astro.props;
+const graphicSrc = graphic === 'wheel' ? '/images/brand/process-wheel.png' : graphic === 'eit' ? '/images/brand/eit-badge.png' : undefined;
+const graphicAlt =
+  graphic === 'wheel'
+    ? 'Engineering design process wheel: Ask, Research, Plan, Create, Improve. Problems today, brighter tomorrows.'
+    : graphic === 'eit'
+      ? 'Engineer in Training badge: NSWC STEM Crew field trips, grades 4 to 6.'
+      : '';
 ---
 
 <section class:list={['hero', `accent-${accent}`]}>
   <div class="container hero__inner">
     <div class="hero__text">
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      {icon && <GearChip icon={icon} color="#fff" iconColor="var(--accent)" size={56} />}
+      {eyebrow && <p class="hero__eyebrow label">{eyebrow}</p>}
       <h1>{title}</h1>
-      {lead && <p class="lead">{lead}</p>}
+      {lead && <p class="hero__lead">{lead}</p>}
+      {status && (
+        <p class="hero__status">
+          <span class:list={['chip', 'chip--on-color', `chip--${status.tone}`]}>{status.label}</span>
+        </p>
+      )}
       <slot name="actions" />
     </div>
-    <div class="hero__aside">
-      <slot name="aside" />
-    </div>
+    {scene && <Scene id={scene} loading="eager" class="hero__scene" />}
+    {graphicSrc && (
+      <div class="hero__graphic">
+        <img src={graphicSrc} alt={graphicAlt} width="900" height="900" loading="eager" />
+      </div>
+    )}
+    <slot name="aside" />
   </div>
 </section>
 
 <style>
   .hero {
-    background: linear-gradient(135deg, var(--accent-soft), #fff 70%);
-    border-bottom: 1px solid var(--color-line);
+    background: var(--accent);
+    color: var(--on-accent);
     padding-block: var(--space-7);
   }
 
   .hero__inner {
     display: grid;
     gap: var(--space-6);
-    align-items: start;
+    align-items: center;
   }
 
-  .hero .eyebrow {
-    color: var(--accent);
+  .hero__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
   }
 
-  .hero__aside:empty {
-    display: none;
+  .hero__text :global(.gear-chip) {
+    margin-bottom: var(--space-2);
+  }
+
+  .hero h1 {
+    color: inherit;
+    margin: 0;
+  }
+
+  .hero__eyebrow {
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  .hero__lead {
+    font-size: var(--text-lg);
+    line-height: 1.45;
+    margin: 0;
+    opacity: 0.95;
+  }
+
+  .hero__status {
+    margin: var(--space-1) 0 0;
+  }
+
+  .hero :global(.hero__scene) {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3);
+  }
+
+  .hero__graphic {
+    display: grid;
+    place-items: center;
+  }
+
+  .hero__graphic img {
+    width: min(100%, 24rem);
+    height: auto;
+    filter: drop-shadow(0 12px 30px rgb(10 31 61 / 0.25));
   }
 
   @media (min-width: 56rem) {
     .hero__inner {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     }
   }
 </style>

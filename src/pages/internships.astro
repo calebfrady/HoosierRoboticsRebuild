@@ -3,6 +3,7 @@ import { getEntry } from 'astro:content';
 import SiteLayout from '@layouts/SiteLayout.astro';
 import ProgramHero from '@components/ProgramHero.astro';
 import ResourceLink from '@components/ResourceLink.astro';
+import Scene from '@components/Scene.astro';
 import { site } from '@data/site';
 
 const program = (await getEntry('programs', 'internships'))!;
@@ -10,6 +11,7 @@ const localApp = (await getEntry('resources', 'internship-in-school-application'
 const seap = (await getEntry('resources', 'seap-navalstem'))!;
 const seapInfo = (await getEntry('resources', 'seap-onr'))!;
 const smart = (await getEntry('resources', 'smart-scholarship'))!;
+const { accent, icon } = program.data;
 
 const opportunities = [
   {
@@ -17,89 +19,95 @@ const opportunities = [
     title: 'In-school high school internship',
     audience: 'High school students',
     duration: 'One semester',
-    kind: 'Local program',
+    kind: 'Local program · apply with Hoosier Robotics',
     description: 'A semester-long STEM career experience during the school day, coordinated by Hoosier Robotics with your school.',
     actions: [localApp],
+    scene: '7-2',
   },
   {
     id: 'summer',
     title: 'High school summer internship (SEAP)',
     audience: 'High school students',
     duration: 'Eight weeks in summer',
-    kind: 'External program',
+    kind: 'External program · Navy SEAP',
     description: 'Eight weeks learning from Crane personnel in a lab setting through the Navy’s Science and Engineering Apprenticeship Program.',
     actions: [seap, seapInfo],
+    scene: '7-3',
   },
   {
     id: 'smart',
     title: 'SMART Scholarship',
     audience: 'College-bound and current STEM students',
     duration: 'Through degree completion',
-    kind: 'External program',
-    description: 'Tuition, a stipend, summer internships, and civilian employment with the Department of Defense after graduation.',
+    kind: 'External program · Department of Defense',
+    description: 'Tuition, a stipend, summer internships and civilian employment with the Department of Defense after graduation.',
     actions: [smart],
+    scene: '7-4',
   },
 ];
 ---
 
-<SiteLayout title={program.data.title} description={program.data.description}>
-  <ProgramHero eyebrow="For students" title={program.data.title} lead="Get paid experience alongside Crane engineers and scientists, from a semester in high school to a scholarship that carries through college." accent={program.data.accent} />
+<SiteLayout title={program.data.title} description={program.data.description} breadcrumb={[{ label: 'Programs', href: '/programs' }, { label: program.data.title }]}>
+  <ProgramHero eyebrow="For students · high school and beyond" title="Work with a mentor" lead="Paid experience alongside Crane engineers and scientists, from a semester in high school to a scholarship that carries through college." accent={accent} icon={icon} scene={program.data.heroScene}>
+    <div class="button-row" slot="actions">
+      <a class="button" href="#in-school">In-school internship</a>
+      <a class="button button--secondary" href="#summer">Summer (SEAP)</a>
+      <a class="button button--secondary" href="#smart">SMART Scholarship</a>
+    </div>
+  </ProgramHero>
 
-  <section class="section" aria-labelledby="opportunities-heading">
-    <div class="container">
-      <h2 id="opportunities-heading">Opportunities</h2>
-      <p class="lead">Application dates are published by each program. Check the linked site for the current cycle.</p>
-      <div class="grid grid--3">
-        {opportunities.map((o) => (
-          <article class="card opportunity" id={o.id}>
-            <p class="eyebrow">{o.kind}</p>
-            <h3>{o.title}</h3>
-            <dl class="definition-list opportunity__meta">
-              <dt>For</dt>
-              <dd>{o.audience}</dd>
-              <dt>Length</dt>
-              <dd>{o.duration}</dd>
-            </dl>
-            <p>{o.description}</p>
-            <div class="opportunity__actions">
-              {o.actions.map((r, i) => (
-                <ResourceLink resource={r} as={i === 0 ? 'button' : 'link'} />
-              ))}
-            </div>
-          </article>
-        ))}
+  {opportunities.map((o, i) => (
+    <section id={o.id} class:list={['section', `accent-${accent}`, i % 2 === 1 && 'section--white']} aria-labelledby={`${o.id}-heading`}>
+      <div class:list={['container', 'split', i % 2 === 1 && 'split--reverse']}>
+        {i % 2 === 1 && <Scene id={o.scene} />}
+        <article class="opportunity">
+          <p class="label">{o.kind}</p>
+          <h2 id={`${o.id}-heading`}>{o.title}</h2>
+          <dl class="definition-list opportunity__meta">
+            <dt>For</dt><dd>{o.audience}</dd>
+            <dt>Length</dt><dd>{o.duration}</dd>
+          </dl>
+          <p>{o.description}</p>
+          <div class="opportunity__actions">
+            {o.actions.map((r) => <ResourceLink resource={r} />)}
+          </div>
+        </article>
+        {i % 2 === 0 && <Scene id={o.scene} />}
+      </div>
+    </section>
+  ))}
+
+  <section class:list={['section', 'section--white', `accent-${accent}`]} aria-labelledby="outcomes-heading">
+    <div class="container split split--reverse">
+      <Scene id="7-5" />
+      <div class="prose">
+        <p class="label">Outcomes</p>
+        <h2 id="outcomes-heading">Present the work</h2>
+        <p>Interns finish with a project they can show: a presentation to their mentors, a line on a résumé and a clearer picture of what engineers at Crane actually do.</p>
+        <p>Application dates are published by each program. Check the linked site for the current cycle.</p>
       </div>
     </div>
   </section>
 
-  <section class="section section--alt" aria-labelledby="questions-heading">
-    <div class="container prose">
-      <h2 id="questions-heading">Questions</h2>
-      <p>
-        Not sure which path fits? Email <a href={`mailto:${site.email.general}?subject=Internship%20question`}>{site.email.general}</a>
-        and the team will point you in the right direction.
-      </p>
+  <section class:list={['section', `accent-${accent}`]} aria-labelledby="questions-heading">
+    <div class="container">
+      <div class="card">
+        <h2 id="questions-heading">Not sure which path fits?</h2>
+        <p>Email <a href={`mailto:${site.email.general}?subject=Internship%20question`}>{site.email.general}</a> and the Crew will point you in the right direction.</p>
+      </div>
     </div>
   </section>
 </SiteLayout>
 
 <style>
-  .opportunity {
-    display: flex;
-    flex-direction: column;
-  }
-
   .opportunity__meta {
     font-size: var(--text-sm);
-    margin-bottom: var(--space-3);
-  }
-
-  .opportunity p:last-of-type {
-    flex: 1;
+    margin-bottom: var(--space-4);
   }
 
   .opportunity__actions {
     display: grid;
     gap: var(--space-3);
+    margin-top: var(--space-4);
   }
 </style>

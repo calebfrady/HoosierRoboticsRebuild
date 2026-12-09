@@ -1,0 +1,70 @@
+---
+/**
+ * Brand icon set: 2px rounded line icons on a 24px grid (Brand Kit §07).
+ * Decorative by default; pass a `label` to expose it to assistive tech.
+ */
+export type IconName =
+  | 'ask' | 'research' | 'plan' | 'create' | 'improve'
+  | 'anchor' | 'gear' | 'box' | 'bus' | 'sun'
+  | 'flask' | 'trophy' | 'mail' | 'brief' | 'users'
+  | 'book' | 'rocket' | 'code' | 'cal' | 'ext' | 'arrow';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 24, label, class: className } = Astro.props;
+
+const paths: Record<IconName, string> = {
+  ask: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-4 4V5.5Z"/><path d="M10 9a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.3"/><path d="M12 14.5h.01"/>',
+  research: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.9-4.9"/>',
+  plan: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  create: '<path d="m14.5 4.5 5 5L8 21H3v-5L14.5 4.5Z"/><path d="m12.5 6.5 5 5"/>',
+  improve: '<path d="M3 20h18"/><path d="M6 20v-6M11 20V9M16 20V12M21 20V5"/><path d="m14 8 3-3 3 3"/>',
+  anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14"/><path d="M8 10h8"/><path d="M5 14a7 7 0 0 0 14 0"/><path d="m5 14-2-1.5M5 14l2-1.5M19 14l2-1.5M19 14l-2-1.5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  box: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5"/><path d="M12 12v9"/>',
+  bus: '<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 10h16"/><path d="M8 14h.01M16 14h.01"/><path d="M7 17v3M17 17v3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  flask: '<path d="M9 3h6"/><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4A1.5 1.5 0 0 0 19.5 19L14 9V3"/><path d="M7 15h10"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 3M16 6h3a3 3 0 0 1-3 3"/><path d="M12 13v4"/><path d="M8 21h8M9 17h6v4"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  brief: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A5 5 0 0 1 21 19.5"/>',
+  book: '<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2Z"/><path d="M12 6v14"/>',
+  rocket: '<path d="M12 3c3 2 4.5 5 4.5 9l-1.5 4h-6L7.5 12C7.5 8 9 5 12 3Z"/><path d="M9 16l-2 4M15 16l2 4M12 16v5"/><circle cx="12" cy="10" r="1.5"/>',
+  code: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="m9 8-3 2.5L9 13M15 8l3 2.5L15 13"/><path d="M9 21h6"/>',
+  cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/><path d="M8 3v4M16 3v4"/>',
+  ext: '<path d="M14 4h6v6"/><path d="m20 4-9 9"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/>',
+  arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+};
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class:list={['icon', className]}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+  set:html={paths[name]}
+/>
+
+<style>
+  .icon {
+    flex: none;
+    display: inline-block;
+    vertical-align: middle;
+  }
+</style>

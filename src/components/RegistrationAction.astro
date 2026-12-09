@@ -1,57 +1,91 @@
 ---
 import type { Registration } from '@lib/seasons';
-import { describeRegistration, registrationLabels } from '@lib/seasons';
+import { registrationLabels } from '@lib/seasons';
+import { formatDate, formatRange } from '@lib/dates';
+import Icon from './Icon.astro';
 
 interface Props {
   registration: Registration;
   /** Verb used on the live button, e.g. "Register". */
   verb?: string;
-  /** What the action registers for, e.g. "Middle school team". */
+  /** What the action registers for, e.g. "a middle school team". */
   subject?: string;
+  /** Where the archive lives, for the closed state. */
+  archiveHref?: string;
+  archiveLabel?: string;
 }
 
-const { registration, verb = 'Register', subject } = Astro.props;
-const { status, url, note } = registration;
-const label = registration.label ?? (subject ? `${verb}: ${subject}` : verb);
-const windowText = describeRegistration(registration);
-const showWindow = windowText !== registrationLabels[status];
-const badgeClass =
-  status === 'open' ? 'badge--open' : status === 'upcoming' ? 'badge--upcoming' : status === 'closed' ? 'badge--closed' : '';
+const { registration, verb = 'Register', subject, archiveHref, archiveLabel } = Astro.props;
+const { status, url, note, opensOn, closesOn } = registration;
+const buttonLabel = registration.label ?? (subject ? `${verb} ${subject}` : verb);
+
+// Chip text follows the brand kit's four states.
+let chipLabel = registrationLabels[status];
+let tone: 'open' | 'upcoming' | 'info' | 'closed' = 'info';
+let detail = '';
+if (status === 'open') {
+  tone = 'open';
+  chipLabel = 'Open';
+  detail = closesOn ? `Closes ${formatDate(closesOn)}.` : '';
+} else if (status === 'upcoming') {
+  tone = 'upcoming';
+  chipLabel = opensOn ? `Opens ${formatDate(opensOn).replace(/, \d{4}$/, '')}` : 'Opens soon';
+  detail = opensOn && closesOn ? `Window: ${formatRange(opensOn, closesOn)}` : 'The link appears here the day registration opens.';
+} else if (status === 'not-announced') {
+  tone = 'info';
+  chipLabel = 'Not yet announced';
+  detail = 'Dates and the form are posted here as soon as they are confirmed.';
+} else if (status === 'closed') {
+  tone = 'closed';
+  chipLabel = 'Closed';
+  detail = archiveHref ? '' : 'Registration for this season has closed.';
+} else if (status === 'by-request') {
+  tone = 'info';
+  chipLabel = 'By request';
+  detail = 'Email the Crew to arrange this.';
+}
 ---
 
 <div class="registration">
-  <p class="registration__status">
-    <span class:list={['badge', badgeClass]}>{registrationLabels[status]}</span>
-  </p>
-  {showWindow && <p class="registration__window">{windowText}</p>}
-  {status === 'open' && url ? (
-    <p>
-      <a class="button" href={url} rel="noopener">{label}<span class="visually-hidden"> (opens form in a new site)</span></a>
-    </p>
-  ) : (
-    <p class="registration__explainer">
-      {status === 'upcoming' && 'The link will appear here when registration opens.'}
-      {status === 'not-announced' && 'Registration details have not been announced yet. Check back or subscribe to the newsletter.'}
-      {status === 'closed' && 'Registration for this season has closed.'}
-      {status === 'by-request' && 'Contact the team to arrange this.'}
-    </p>
-  )}
+  <div class="registration__row">
+    <span class:list={['chip', `chip--${tone}`]}>{chipLabel}</span>
+    {status === 'open' && url ? (
+      <a class="button" href={url} rel="noopener">
+        {buttonLabel}
+        <Icon name="arrow" size={18} />
+        <span class="visually-hidden"> (opens form on another site)</span>
+      </a>
+    ) : status === 'closed' && archiveHref ? (
+      <a class="registration__archive" href={archiveHref}>{archiveLabel ?? 'See the results archive'}</a>
+    ) : (
+      detail && <p class="registration__detail">{detail}</p>
+    )}
+  </div>
+  {status === 'open' && detail && <p class="registration__detail">{detail}</p>}
   {note && <p class="registration__note">{note}</p>}
 </div>
 
 <style>
-  .registration__status {
-    margin-bottom: var(--space-2);
+  .registration__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
   }
 
-  .registration__window {
-    font-weight: 700;
-    color: var(--color-navy);
-    margin-bottom: var(--space-3);
-  }
-
-  .registration__explainer,
+  .registration__detail,
   .registration__note {
-    color: var(--color-muted);
+    color: var(--muted);
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .registration__note {
+    margin-top: var(--space-3);
+  }
+
+  .registration__archive {
+    font-weight: 600;
   }
 </style>

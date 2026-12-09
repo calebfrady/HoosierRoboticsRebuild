@@ -1,12 +1,21 @@
 {
-  "title": "Contact the team",
+  "title": "Contact the Crew",
   "shortTitle": "Contact",
   "description": "Reach the outreach staff about field trips, equipment loans, competitions, and partnerships.",
+  "shortDescription": "Reach the NSWC STEM Crew about any program.",
   "kind": "page",
   "group": "stay-informed",
-  "audience": ["everyone"],
+  "audience": [
+    "everyone"
+  ],
+  "audienceLabel": "Questions about any program",
+  "icon": "users",
+  "accent": "navy",
   "href": "/contact",
-  "primaryAction": { "label": "Contact us", "href": "/contact" },
-  "order": 90,
-  "accent": "blue"
+  "primaryAction": {
+    "label": "Contact us",
+    "href": "/contact"
+  },
+  "cta": "Contact",
+  "order": 90
 }

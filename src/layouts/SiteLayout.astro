@@ -7,14 +7,25 @@ import { site } from '@data/site';
 interface Props {
   title: string;
   description?: string;
-  /** Set for the homepage so the <title> is just the site name. */
+  /** Set for the homepage so the <title> is the site name and tagline. */
   titleIsSiteName?: boolean;
   ogType?: 'website' | 'article';
+  ogImage?: string;
+  /** Breadcrumb trail shown in the header on inner pages. */
+  breadcrumb?: { label: string; href?: string }[];
 }
 
-const { title, description = site.description, titleIsSiteName = false, ogType = 'website' } = Astro.props;
+const {
+  title,
+  description = site.description,
+  titleIsSiteName = false,
+  ogType = 'website',
+  ogImage = site.ogImage,
+  breadcrumb,
+} = Astro.props;
 const fullTitle = titleIsSiteName ? `${site.name} · ${site.tagline}` : `${title} · ${site.name}`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.pathname;
+const ogImageUrl = Astro.site ? new URL(ogImage, Astro.site).href : ogImage;
 const noindex = import.meta.env.PUBLIC_ROBOTS_NOINDEX === 'true';
 ---
 
@@ -27,22 +38,27 @@ const noindex = import.meta.env.PUBLIC_ROBOTS_NOINDEX === 'true';
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#14213d" />
+    <meta name="theme-color" content="#0b2f5a" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
-    <Header currentPath={Astro.url.pathname} />
+    <Header currentPath={Astro.url.pathname} breadcrumb={breadcrumb} />
     <main id="main" tabindex="-1">
       <slot />
     </main>

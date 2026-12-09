@@ -1,0 +1,138 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '@layouts/SiteLayout.astro';
+import ProgramHero from '@components/ProgramHero.astro';
+import DateTile from '@components/DateTile.astro';
+import GearChip from '@components/GearChip.astro';
+import { formatDate, formatMonth, formatRange } from '@lib/dates';
+import { featuredSeason } from '@lib/seasons';
+import { site } from '@data/site';
+
+const programs = (await getCollection('programs', ({ data }) => data.status === 'published' && data.kind === 'program')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const seasons = await getCollection('seasons');
+
+type Row = { sort: string; program: (typeof programs)[number]; title: string; when: string; note?: string; date?: string; start?: string; end?: string; month?: string; exact: boolean };
+const rows: Row[] = [];
+for (const p of programs) {
+  const s = featuredSeason(seasons, p.id);
+  if (!s || ['archived', 'completed'].includes(s.data.status)) continue;
+  const name = p.data.shortTitle ?? p.data.title;
+  if (s.data.infoReleaseDate) rows.push({ sort: s.data.infoReleaseDate, program: p, title: `${name} details announced`, when: formatDate(s.data.infoReleaseDate), date: s.data.infoReleaseDate, exact: true });
+  else if (s.data.infoReleaseMonth) rows.push({ sort: `${s.data.infoReleaseMonth}-00`, program: p, title: `${name} details announced`, when: formatMonth(s.data.infoReleaseMonth), note: 'Month only. No exact day yet.', month: s.data.infoReleaseMonth, exact: false });
+  for (const r of s.data.registrations) {
+    if (r.opensOn && r.closesOn) rows.push({ sort: r.opensOn, program: p, title: `${name} registration window`, when: formatRange(r.opensOn, r.closesOn), start: r.opensOn, end: r.closesOn, exact: true, note: r.status === 'open' ? 'Open now' : undefined });
+    else if (r.opensOn) rows.push({ sort: r.opensOn, program: p, title: `${name} registration opens`, when: formatDate(r.opensOn), date: r.opensOn, exact: true });
+  }
+  for (const e of s.data.events) {
+    if (e.startDate && e.endDate) rows.push({ sort: e.startDate, program: p, title: `${name}: ${e.label}`, when: formatRange(e.startDate, e.endDate), start: e.startDate, end: e.endDate, exact: true, note: e.timeNote });
+    else if (e.date) rows.push({ sort: e.date, program: p, title: `${name}: ${e.label}`, when: formatDate(e.date), date: e.date, exact: true, note: e.timeNote });
+    else if (e.month) rows.push({ sort: `${e.month}-00`, program: p, title: `${name}: ${e.label}`, when: formatMonth(e.month), month: e.month, exact: false, note: 'Month only. No exact day yet.' });
+  }
+}
+rows.sort((a, b) => a.sort.localeCompare(b.sort));
+const byMonth = new Map<string, Row[]>();
+for (const r of rows) {
+  const key = r.sort.slice(0, 7);
+  byMonth.set(key, [...(byMonth.get(key) ?? []), r]);
+}
+---
+
+<SiteLayout title="Key dates" description="Every confirmed Hoosier Robotics date in one place: registration windows, the science fair, the Engineering Design Challenge and summer camp announcements." breadcrumb={[{ label: 'Dates' }]}>
+  <ProgramHero eyebrow="Plan ahead" title="Key dates" lead={`Everything confirmed so far, in order. Times are ${site.timeZoneLabel} time. A month on its own means the exact day is not set yet.`} accent="navy" icon="cal" scene="3-5" />
+
+  <section class="section" aria-labelledby="timeline-heading">
+    <div class="container">
+      <h2 id="timeline-heading" class="visually-hidden">Timeline</h2>
+      {rows.length === 0 && <p>No dates have been announced yet. Subscribe to the newsletter to hear first.</p>}
+      {[...byMonth.entries()].map(([key, items]) => (
+        <section class="month" aria-labelledby={`m-${key}`}>
+          <h3 id={`m-${key}`} class="month__title">{formatMonth(key)}</h3>
+          <ul class="month__list">
+            {items.map((r) => (
+              <li class:list={['date-row', `accent-${r.program.data.accent}`]}>
+                <DateTile date={r.date} start={r.start} end={r.end} month={r.month} />
+                <div class="date-row__body">
+                  <p class="date-row__title"><a href={r.program.data.href}>{r.title}</a></p>
+                  <p class="date-row__when">
+                    <time datetime={r.date ?? r.start ?? r.month}>{r.when}</time>
+                    {r.note && <span> · {r.note}</span>}
+                  </p>
+                </div>
+                <GearChip icon={r.program.data.icon} size={32} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container prose">
+      <h2>Missing a date?</h2>
+      <p>
+        Session dates for camp, the science fair location and schedule, and the Design Challenge deadlines are
+        added here the day they are confirmed. The <a href="/newsletter">newsletter</a> announces each one, or email{' '}
+        <a href={`mailto:${site.email.general}`}>{site.email.general}</a>.
+      </p>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .month + .month {
+    margin-top: var(--space-6);
+  }
+
+  .month__title {
+    font-family: var(--font-display);
+    font-variation-settings: 'wght' 800, 'wdth' 92;
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-4);
+  }
+
+  .month__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .date-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    padding: var(--space-3) var(--space-4);
+    border-left: 4px solid var(--accent);
+    max-width: none;
+  }
+
+  .date-row__body {
+    flex: 1;
+  }
+
+  .date-row__title {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .date-row__title a {
+    color: var(--navy);
+    text-decoration: none;
+  }
+
+  .date-row__title a:hover {
+    text-decoration: underline;
+  }
+
+  .date-row__when {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+</style>

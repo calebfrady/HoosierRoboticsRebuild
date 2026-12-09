@@ -1,0 +1,71 @@
+---
+/**
+ * The Crew Badge with the wordmark. Horizontal lockup by default, stacked for the footer.
+ * Reversed (white type) only on navy. Below 32px the color ring is dropped (Brand Kit §02).
+ */
+interface Props {
+  variant?: 'horizontal' | 'stacked' | 'badge';
+  reversed?: boolean;
+  size?: number;
+  tagline?: boolean;
+}
+
+const { variant = 'horizontal', reversed = false, size = 44, tagline = true } = Astro.props;
+const badgeSrc = size < 32 ? '/favicon.svg' : reversed ? '/images/brand/crew-badge-reversed.svg' : '/images/brand/crew-badge.svg';
+---
+
+<span class:list={['logo', `logo--${variant}`, reversed && 'logo--reversed']}>
+  <img src={badgeSrc} alt="" width={size} height={size} class="logo__badge" />
+  {variant !== 'badge' && (
+    <span class="logo__text">
+      <span class="logo__name">Hoosier<br />Robotics</span>
+      {tagline && <span class="logo__tagline">K–12 STEM · NSWC Crane</span>}
+    </span>
+  )}
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--navy);
+  }
+
+  .logo--reversed {
+    color: #fff;
+  }
+
+  .logo--stacked {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.9rem;
+  }
+
+  .logo__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .logo__name {
+    font-family: var(--font-display);
+    font-variation-settings: 'wght' 850, 'wdth' 88;
+    text-transform: uppercase;
+    font-size: 1.05rem;
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+  }
+
+  .logo--stacked .logo__name {
+    font-size: 1.6rem;
+  }
+
+  .logo__tagline {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+</style>

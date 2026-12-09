@@ -2,12 +2,23 @@
   "title": "Engineer in Training Field Trips",
   "shortTitle": "Field Trips",
   "description": "A hands-on engineering day for fourth, fifth, and sixth grade classes, with activities matched to each grade.",
+  "shortDescription": "Hands-on engineering activities for fourth, fifth and sixth grades.",
   "kind": "program",
   "group": "educators",
-  "audience": ["educators"],
+  "audience": [
+    "educators"
+  ],
+  "audienceLabel": "Grades 4–6",
+  "icon": "bus",
+  "accent": "navy",
+  "heroScene": "2-1",
   "href": "/field-trips",
   "legacyPath": "/field-trip-curriculum",
-  "primaryAction": { "label": "Request a field trip", "href": "mailto:brandy.m.frady2.ctr@us.navy.mil?subject=Engineer%20in%20Training%20field%20trip%20inquiry", "external": true },
-  "order": 20,
-  "accent": "orange"
+  "primaryAction": {
+    "label": "Request a field trip",
+    "href": "mailto:brandy.m.frady2.ctr@us.navy.mil?subject=Engineer%20in%20Training%20field%20trip%20inquiry",
+    "external": true
+  },
+  "cta": "Request a field trip",
+  "order": 20
 }

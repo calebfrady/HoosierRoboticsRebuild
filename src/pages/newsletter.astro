@@ -2,6 +2,8 @@
 import { getCollection, getEntry } from 'astro:content';
 import SiteLayout from '@layouts/SiteLayout.astro';
 import ProgramHero from '@components/ProgramHero.astro';
+import Scene from '@components/Scene.astro';
+import Icon from '@components/Icon.astro';
 import { formatMonth } from '@lib/dates';
 import { site } from '@data/site';
 
@@ -11,34 +13,41 @@ const issues = (await getCollection('newsletter', ({ data }) => data.status === 
   b.data.month.localeCompare(a.data.month),
 );
 const [latest, ...previous] = issues;
+const { accent, icon } = program.data;
 ---
 
-<SiteLayout title={program.data.title} description={program.data.description}>
-  <ProgramHero eyebrow="Stay informed" title="Hoosier Robotics Newsletter" lead={`A monthly roundup of program dates, registration windows, and classroom resources, sent to ${site.newsletterAudienceClaim}.`} accent={program.data.accent}>
+<SiteLayout title="Newsletter" description={program.data.description} breadcrumb={[{ label: 'Programs', href: '/programs' }, { label: 'Newsletter' }]}>
+  <ProgramHero eyebrow="The Crew newsletter · monthly" title="The monthly read" lead={`Program dates, registration windows and classroom resources, sent to ${site.newsletterAudienceClaim}.`} accent={accent} icon={icon} scene={program.data.heroScene}>
     <div class="button-row" slot="actions">
-      <a class="button" href={signup.data.url} rel="noopener">Subscribe<span class="visually-hidden"> (opens signup form)</span></a>
+      <a class="button" href={signup.data.url} rel="noopener">Subscribe <Icon name="mail" size={18} /><span class="visually-hidden"> (opens signup form)</span></a>
       {latest && <a class="button button--secondary" href={latest.data.url} rel="noopener">Read the latest issue</a>}
     </div>
   </ProgramHero>
 
-  <section class="section" aria-labelledby="latest-heading">
-    <div class="container">
-      <h2 id="latest-heading">Latest issue</h2>
-      {latest ? (
-        <article class="card issue issue--latest">
-          <p class="eyebrow"><time datetime={latest.data.month}>{formatMonth(latest.data.month)}</time></p>
-          <h3><a href={latest.data.url} rel="noopener">{latest.data.title}</a></h3>
-          {latest.data.summary && <p>{latest.data.summary}</p>}
-        </article>
-      ) : (
-        <p>The first issue will appear here soon.</p>
-      )}
+  <section class:list={['section', `accent-${accent}`]} aria-labelledby="latest-heading">
+    <div class="container split">
+      <div>
+        <p class="label">Latest issue</p>
+        <h2 id="latest-heading">{latest ? formatMonth(latest.data.month) : 'Coming soon'}</h2>
+        {latest ? (
+          <article class="card issue">
+            <p class="label"><time datetime={latest.data.month}>{formatMonth(latest.data.month)}</time></p>
+            <h3><a href={latest.data.url} rel="noopener">{latest.data.title}</a></h3>
+            {latest.data.summary && <p>{latest.data.summary}</p>}
+            <p class="issue__cta"><a class="button button--secondary" href={latest.data.url} rel="noopener">Open the issue <Icon name="ext" size={18} /></a></p>
+          </article>
+        ) : (
+          <p>The first issue will appear here soon.</p>
+        )}
+      </div>
+      <Scene id="6-2" />
     </div>
   </section>
 
   {previous.length > 0 && (
-    <section class="section section--alt" aria-labelledby="archive-heading">
+    <section class:list={['section', 'section--white', `accent-${accent}`]} aria-labelledby="archive-heading">
       <div class="container">
+        <p class="label">Archive</p>
         <h2 id="archive-heading">Previous issues</h2>
         <ul class="issue-list">
           {previous.map((issue) => (
@@ -52,22 +61,37 @@ const [latest, ...previous] = issues;
     </section>
   )}
 
-  <section class="section section--alt" aria-labelledby="subscribe-heading">
-    <div class="container">
-      <h2 id="subscribe-heading">Subscribe</h2>
-      <p>Sign up with the form and you will get each issue by email. You can unsubscribe at any time.</p>
-      <a class="button" href={signup.data.url} rel="noopener">Open the signup form</a>
+  <section class:list={['section', 'section--white', `accent-${accent}`]} aria-labelledby="subscribe-heading">
+    <div class="container split split--reverse">
+      <Scene id="6-3" />
+      <div class="prose">
+        <p class="label">Subscribe</p>
+        <h2 id="subscribe-heading">Sent to families and teachers</h2>
+        <p>Sign up with the form and each issue lands in your inbox. Unsubscribe any time.</p>
+        <p><a class="button" href={signup.data.url} rel="noopener">Open the signup form <Icon name="ext" size={18} /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class:list={['section', `accent-${accent}`]} aria-labelledby="audience-heading">
+    <div class="container split">
+      <div class="prose">
+        <p class="label">Who reads it</p>
+        <h2 id="audience-heading">Shared at home and in the staff room</h2>
+        <p>Teachers forward the Lending Library picks. Parents watch for the camp registration window. Students find the next competition date.</p>
+      </div>
+      <Scene id="6-4" />
     </div>
   </section>
 </SiteLayout>
 
 <style>
-  .issue--latest {
-    border-top: 6px solid var(--color-red);
-  }
-
   .issue h3 {
     font-size: var(--text-xl);
+  }
+
+  .issue__cta {
+    margin-bottom: 0;
   }
 
   .issue-list {
@@ -83,13 +107,12 @@ const [latest, ...previous] = issues;
     gap: var(--space-4);
     flex-wrap: wrap;
     padding: var(--space-3) var(--space-4);
-    background: #fff;
-    border: 1px solid var(--color-line);
+    background: var(--paper);
     border-radius: var(--radius-sm);
     max-width: none;
   }
 
   .issue-list time {
-    color: var(--color-muted);
+    color: var(--muted);
   }
 </style>

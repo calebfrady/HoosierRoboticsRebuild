@@ -1,12 +1,23 @@
 {
   "title": "Newsletter",
   "description": "A monthly roundup of program dates, registration windows, and classroom resources.",
+  "shortDescription": "Monthly updates on programs and registration windows.",
   "kind": "program",
   "group": "stay-informed",
-  "audience": ["everyone"],
+  "audience": [
+    "everyone"
+  ],
+  "audienceLabel": "Everyone",
+  "icon": "mail",
+  "accent": "sky",
+  "heroScene": "6-1",
   "href": "/newsletter",
   "legacyPath": "/newsletter-website-page",
-  "primaryAction": { "label": "Subscribe", "href": "https://docs.google.com/forms/d/e/1FAIpQLSe8hEd0hYbuZS-6Yz1DQiZZDGBFPBzjwWr9Dqz3H_S7QAAvQA/viewform", "external": true },
-  "order": 80,
-  "accent": "red"
+  "primaryAction": {
+    "label": "Subscribe",
+    "href": "https://docs.google.com/forms/d/e/1FAIpQLSe8hEd0hYbuZS-6Yz1DQiZZDGBFPBzjwWr9Dqz3H_S7QAAvQA/viewform",
+    "external": true
+  },
+  "cta": "Subscribe",
+  "order": 80
 }

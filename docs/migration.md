@@ -1,9 +1,10 @@
 # Migration notes
 
 Source audit: December 8, 2026. Source homepage: https://hoosierrobotics.my.canva.site/
+Brand applied: Hoosier Robotics Brand Kit v3 (December 9, 2026).
 
-This file records how the Canva site maps to this build, what still needs owner verification before
-launch, and the routines a maintainer follows for seasonal updates.
+This file records how the Canva site maps to this build, how the brand kit was applied, what still needs
+owner verification before launch, and the routines a maintainer follows for seasonal updates.
 
 ## URL mapping
 
@@ -33,14 +34,41 @@ Division deep links on the Design Challenge page: `#middle-school`, `#high-schoo
 An alternate host, `hoosierrobotics.mycanva.site`, was reported to redirect to an unrelated site. Confirm the
 approved production domain and test every marketed URL over HTTPS before the site is sent to schools.
 
+### Routes added with the brand rebuild
+
+These had no Canva equivalent. They exist because the kit's site templates call for them.
+
+| Route | Purpose |
+|---|---|
+| `/programs` | Every program as a card, grouped by audience (educators, students and families, staying informed). |
+| `/dates` | Every published event and registration window across programs, in date order. Built from the featured seasons. |
+| `/about` | Who the NSWC STEM Crew is, the engineering design process, the Engineer in Training badge, and partners. |
+
+### How the brand kit maps to the code
+
+| Kit section | Where it lives |
+|---|---|
+| Palette, type scale, spacing | `src/styles/global.css` custom properties |
+| Crew Badge, reversed badge, favicon rules | `public/images/brand/crew-badge*.svg`, `public/favicon.svg`, `src/components/Logo.astro` |
+| Program marks and 20 line icons | `src/components/GearChip.astro`, `src/components/Icon.astro` |
+| Rule of one (program color) | `accent` field on each record in `src/content/programs/` |
+| Process stripe | `src/components/ProcessStripe.astro`, used by Header and Footer only |
+| Engineering design process wheel, Engineer in Training badge | `public/images/brand/process-wheel.png`, `eit-badge.png` |
+| Illustration library (boards 1 to 7) | `public/images/scenes/`, catalogued in `src/data/scenes.ts` |
+| Page templates (home, program, dates, contact) | `src/pages/*.astro` with `ProgramHero`, `ProgramCard`, `EventDates`, `RegistrationAction` |
+| Writing rules (dates, times, months) | `src/lib/dates.ts` |
+| Share image and touch icon | `scripts/brand-images.mjs` output in `public/images/brand/` |
+
 ## Verification needed before launch
 
 Items the content owner must confirm. Each one maps to a record or field in `src/content` or `src/data/site.ts`.
 
 ### Identity and hosting
-- Approved organization name, wordmark, logo files, and palette (`src/data/site.ts`, `public/favicon.svg`, `src/styles/global.css`). The current favicon and colors are placeholders inspired by the Canva site.
+- The kit's own open items: formal approval of the name "Hoosier Robotics" and the Crew Badge for public use, and original vector files for the badge, the process wheel and the Engineer in Training badge. The badge in `public/images/brand/` was rebuilt from the kit's geometry; the wheel and EIT badge are raster crops from the kit PDF and should be replaced with the originals when supplied.
+- Illustrations in `public/images/scenes/` were extracted from the kit PDF. Confirm the asset register (source, license, usage rights) before launch; replace any scene the register does not cover.
+- The kit's illustrated scenes show no real students. Keep it that way: youth names and photos require a signed release and are not part of this build.
 - Production hostname (`SITE_URL`, `public/robots.txt`) and hosting owner with rollback access.
-- Share image for link previews. No `og:image` is set yet; add an approved 1200×630 image and reference it in `SiteLayout.astro`.
+- Link previews use `public/images/brand/og-default.png` (navy, reversed badge, tagline). Approve it or regenerate with `npm run brand:images` after changes.
 
 ### Contacts (`src/content/contacts/`)
 - Brandy Frady is published with the Hoosier Robotics email that appears on the public Design Challenge and Lending Library pages, and no role title. Confirm the public role title and add it to `role`.
@@ -113,9 +141,15 @@ Every routine is: edit JSON, run `npm run build` locally (or let CI run it), rev
 3. Topics listed in `topics` show on the card and on the pages that filter by topic (for example "Lending Library").
 
 ### Add a program image
-1. Place an optimized image in `public/images/<program>/`.
-2. Reference it from the program record: `"art": { "src": "/images/...", "alt": "...", "approved": true }`.
-3. Use an empty `alt` for decorative artwork and a description for informative images.
+1. Prefer a scene from the illustration library: set `heroScene` on the program record to a board id such as `"3-2"`, or place `<Scene id="3-2" />` in the page. Alt text comes from `src/data/scenes.ts`.
+2. For a new illustration, add `<id>.webp` (1200px wide) and `<id>-640.webp` to `public/images/scenes/`, add its title, alt and dimensions to `src/data/scenes.ts`, and record its source in the asset register.
+3. For a photograph, place it in `public/images/<program>/` and reference it from the program record: `"art": { "src": "/images/...", "alt": "...", "approved": true }`. Use an empty `alt` for decorative artwork and a description for informative images.
+
+### Keep a page on brand
+1. One program, one color: every section on a program page sits inside `accent-<color>` for that program's accent. Never introduce a second process color on the page.
+2. Headlines in Archivo caps for `h1` only; `h2` and below are sentence case.
+3. Use `<Logo reversed />` on navy or process-color backgrounds and the standard badge on white or Paper.
+4. Dates and times go through `formatDate`, `formatRange`, `formatMonth` and `formatTime` in `src/lib/dates.ts`.
 
 ## Release checklist
 
@@ -125,7 +159,8 @@ Every routine is: edit JSON, run `npm run build` locally (or let CI run it), rev
 - [ ] Changed-path redirects resolve; canonical URLs and `sitemap-index.xml` use the production host.
 - [ ] Phone, tablet, and desktop widths; keyboard navigation; mobile menu open, close, and Escape; visible focus; heading order; contrast; image alternatives.
 - [ ] External destinations open signed out and point at the current year's materials.
-- [ ] Link previews for Home, Camp, Science Fair, and Design Challenge.
+- [ ] Link previews for Home, Camp, Science Fair, and Design Challenge show the approved share image.
+- [ ] Brand pass: badge never recolored or stretched, reversed badge on dark backgrounds, one accent per program page, process stripe only under the header and in the footer, Archivo and Figtree loading from the site itself (no third-party font requests).
 - [ ] Preview deployments set `PUBLIC_ROBOTS_NOINDEX=true`; production does not.
 - [ ] Record the prior hosting state and the last known-good deployment.
 - [ ] Walk a maintainer through each routine above and confirm the change appears on the page and homepage.

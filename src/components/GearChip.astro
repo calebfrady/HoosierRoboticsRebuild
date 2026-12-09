@@ -1,0 +1,46 @@
+---
+/**
+ * Program mark: a 12-tooth gear chip in the program's color with its line icon inside.
+ * Brand Kit §05. Decorative; the program title carries the name.
+ */
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  icon: IconName;
+  /** CSS color for the chip; defaults to the surrounding --accent. */
+  color?: string;
+  /** Icon color; defaults to the surrounding --on-accent. */
+  iconColor?: string;
+  size?: number;
+}
+
+const { icon, color = 'var(--accent)', iconColor = 'var(--on-accent, #fff)', size = 48 } = Astro.props;
+const gear =
+  'M90.84 53.64L98.27 58.42L96.02 66.84L87.19 67.26L83.54 73.58L87.59 81.43L81.43 87.59L73.58 83.54L67.26 87.19L66.84 96.02L58.42 98.27L53.64 90.84L46.36 90.84L41.58 98.27L33.16 96.02L32.74 87.19L26.42 83.54L18.57 87.59L12.41 81.43L16.46 73.58L12.81 67.26L3.98 66.84L1.73 58.42L9.16 53.64L9.16 46.36L1.73 41.58L3.98 33.16L12.81 32.74L16.46 26.42L12.41 18.57L18.57 12.41L26.42 16.46L32.74 12.81L33.16 3.98L41.58 1.73L46.36 9.16L53.64 9.16L58.42 1.73L66.84 3.98L67.26 12.81L73.58 16.46L81.43 12.41L87.59 18.57L83.54 26.42L87.19 32.74L96.02 33.16L98.27 41.58L90.84 46.36Z';
+---
+
+<span class="gear-chip" style={`--chip: ${color}; --chip-icon: ${iconColor}; width:${size}px; height:${size}px`} aria-hidden="true">
+  <svg viewBox="0 0 100 100" width={size} height={size} focusable="false">
+    <path d={gear} fill="var(--chip)" />
+  </svg>
+  <Icon name={icon} size={Math.round(size * 0.42)} class="gear-chip__icon" />
+</span>
+
+<style>
+  .gear-chip {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+  }
+
+  .gear-chip svg {
+    position: absolute;
+    inset: 0;
+  }
+
+  .gear-chip :global(.gear-chip__icon) {
+    position: relative;
+    color: var(--chip-icon);
+  }
+</style>

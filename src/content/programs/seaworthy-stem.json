@@ -1,11 +1,21 @@
 {
   "title": "Seaworthy STEM curriculum",
   "description": "Free Navy-developed lesson plans and activities from NAVSEA for K–12 classrooms.",
+  "shortDescription": "Free Navy-developed classroom lessons. Opens navsea.navy.mil.",
   "kind": "resource",
   "group": "educators",
-  "audience": ["educators"],
+  "audience": [
+    "educators"
+  ],
+  "audienceLabel": "External · NAVSEA",
+  "icon": "book",
+  "accent": "navy",
   "href": "https://www.navsea.navy.mil/Resources/STEM/Seaworthy-STEM-Curriculum/",
-  "primaryAction": { "label": "Open Seaworthy STEM on navsea.navy.mil", "href": "https://www.navsea.navy.mil/Resources/STEM/Seaworthy-STEM-Curriculum/", "external": true },
-  "order": 30,
-  "accent": "navy"
+  "primaryAction": {
+    "label": "Open Seaworthy STEM on navsea.navy.mil",
+    "href": "https://www.navsea.navy.mil/Resources/STEM/Seaworthy-STEM-Curriculum/",
+    "external": true
+  },
+  "cta": "Open NAVSEA site",
+  "order": 30
 }

@@ -4,7 +4,7 @@
  * this script checks the relationships between records that a single schema cannot see.
  * Run with `npm run validate`; `npm run build` runs it first.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const root = new URL('../src/content/', import.meta.url);
 const problems = [];
@@ -136,6 +136,16 @@ for (const r of resources) {
     new URL(r.data.url);
   } catch {
     fail(`${where}: invalid URL ${r.data.url}`);
+  }
+}
+
+// Brand illustrations: a program's hero scene must exist in the illustration library.
+const scenesDir = new URL('../public/images/scenes/', import.meta.url);
+for (const p of programs) {
+  const id = p.data.heroScene;
+  if (!id) continue;
+  for (const name of [`${id}.webp`, `${id}-640.webp`]) {
+    if (!existsSync(new URL(name, scenesDir))) fail(`programs/${p.id}: heroScene ${id} has no file public/images/scenes/${name}`);
   }
 }
 
