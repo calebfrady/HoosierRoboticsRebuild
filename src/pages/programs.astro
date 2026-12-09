@@ -14,7 +14,7 @@ const seasons = await getCollection('seasons');
 const statusFor = (p: (typeof programs)[number]) => {
   const s = featuredSeason(seasons, p.id);
   const m = s ? nextMilestone(s, p.data.shortTitle ?? p.data.title, p.data.accent, p.data.href) : undefined;
-  return m ? `${m.label} · ${m.when}` : undefined;
+  return m?.short;
 };
 ---
 

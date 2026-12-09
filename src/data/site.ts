@@ -49,7 +49,7 @@ export const programNav: NavItem[] = [
 ];
 
 export const audienceGroups = [
-  { id: 'educators', title: 'Educators', lead: 'Borrow equipment, book field trips, find curriculum.', icon: 'box', accent: 'orange' },
+  { id: 'educators', title: 'Educators', lead: 'Borrow equipment, request a field trip, find curriculum.', icon: 'box', accent: 'orange' },
   { id: 'students-families', title: 'Students & families', lead: 'Find camps, competitions and internships.', icon: 'flask', accent: 'green' },
   { id: 'stay-informed', title: 'Staying informed', lead: 'Subscribe, read the latest issue, contact the team.', icon: 'mail', accent: 'sky' },
 ] as const;

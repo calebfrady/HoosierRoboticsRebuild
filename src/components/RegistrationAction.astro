@@ -63,9 +63,24 @@ if (status === 'open') {
   </div>
   {status === 'open' && detail && <p class="registration__detail">{detail}</p>}
   {note && <p class="registration__note">{note}</p>}
+  {(status === 'upcoming' || status === 'not-announced') && (
+    <p class="registration__next"><a href="/dates">See all key dates <Icon name="arrow" size={16} /></a></p>
+  )}
 </div>
 
 <style>
+  .registration__next {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+  }
+
+  .registration__next a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-weight: 700;
+  }
+
   .registration__row {
     display: flex;
     flex-wrap: wrap;

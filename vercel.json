@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/lending-library-website-page",
+      "destination": "/lending-library",
+      "permanent": true
+    },
+    {
+      "source": "/field-trip-curriculum",
+      "destination": "/field-trips",
+      "permanent": true
+    },
+    {
+      "source": "/nswc-crane-science-fair-2026-website",
+      "destination": "/science-fair",
+      "permanent": true
+    },
+    {
+      "source": "/onstruction",
+      "destination": "/design-challenge",
+      "permanent": true
+    },
+    {
+      "source": "/newsletter-website-page",
+      "destination": "/newsletter",
+      "permanent": true
+    }
+  ]
+}

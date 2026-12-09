@@ -15,7 +15,8 @@
     "validate": "node scripts/validate-content.mjs",
     "astro": "astro",
     "test": "npm run validate && npm run check && npm run build",
-    "brand:images": "node scripts/brand-images.mjs"
+    "brand:images": "node scripts/brand-images.mjs",
+    "check:routes": "node scripts/check-routes.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.6",

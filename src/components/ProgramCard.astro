@@ -17,13 +17,12 @@ const Heading = headingLevel;
 const isExternal = kind === 'resource';
 const cardHref = isExternal ? primaryAction.href : href;
 const dark = isExternal || kind === 'page';
-const routeLabel = isExternal ? 'External · NAVSEA' : href.toUpperCase();
 ---
 
 <article class:list={['program-card', `accent-${accent}`, dark && 'program-card--navy', compact && 'program-card--compact']}>
   <div class="program-card__top">
     <GearChip icon={icon} color={dark ? '#fff' : 'var(--accent)'} iconColor={dark ? 'var(--navy)' : 'var(--on-accent)'} size={44} />
-    <span class="label program-card__route">{routeLabel}</span>
+    <span class="pill program-card__audience">{audienceLabel}</span>
   </div>
   <Heading class="program-card__title">
     <a href={cardHref} rel={isExternal ? 'noopener' : undefined}>
@@ -31,7 +30,6 @@ const routeLabel = isExternal ? 'External · NAVSEA' : href.toUpperCase();
       {isExternal && <span class="visually-hidden"> (external site)</span>}
     </a>
   </Heading>
-  <p class="program-card__audience"><span class="pill">{audienceLabel}</span></p>
   {status && <p class="program-card__status">{status}</p>}
   {!compact && <p class="program-card__description">{shortDescription}</p>}
   <p class="program-card__cta" aria-hidden="true">
@@ -77,12 +75,8 @@ const routeLabel = isExternal ? 'External · NAVSEA' : href.toUpperCase();
     margin-bottom: var(--space-4);
   }
 
-  .program-card__route {
-    padding-top: 0.3rem;
-  }
-
-  .program-card--navy .program-card__route {
-    color: #b9c6db;
+  .program-card__audience {
+    text-align: right;
   }
 
   .program-card__title {
@@ -109,10 +103,6 @@ const routeLabel = isExternal ? 'External · NAVSEA' : href.toUpperCase();
 
   .program-card__title a:focus-visible {
     outline: none;
-  }
-
-  .program-card__audience {
-    margin-bottom: var(--space-3);
   }
 
   .program-card--navy .pill {

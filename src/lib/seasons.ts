@@ -54,8 +54,6 @@ export function featuredSeason(seasons: Season[], programId: string): Season | u
 const MON_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthName = (iso: string) => MON_SHORT[Number(iso.slice(5, 7)) - 1];
 const shortDay = (iso: string) => `${monthName(iso)} ${Number(iso.slice(8, 10))}`;
-const shortRange = (a: string, b: string) =>
-  a.slice(0, 7) === b.slice(0, 7) ? `${monthName(a)} ${Number(a.slice(8, 10))}–${Number(b.slice(8, 10))}` : `${shortDay(a)} – ${shortDay(b)}`;
 
 export type StatusChip = { label: string; tone: 'open' | 'upcoming' | 'info' | 'closed' };
 
@@ -79,23 +77,51 @@ function fullMonth(short: string): string {
   return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][i] ?? short;
 }
 
-export type Milestone = { label: string; when: string; accent: string; href: string; sort: string };
+export type MilestoneKind = 'info' | 'registration' | 'event';
+export type Milestone = {
+  kind: MilestoneKind;
+  /** Full sentence for the home strip, e.g. "Summer Camp registration, April 4–10, 2027". */
+  text: string;
+  /** Short status for a program card, e.g. "Registration · April 4–10, 2027". */
+  short: string;
+  accent: string;
+  href: string;
+  sort: string;
+};
 
-/** Short "Coming up" line per season, e.g. "Camp registration · Apr 4–10". Only from active records. */
-export function nextMilestone(season: Season, programShort: string, accent: string, href: string): Milestone | undefined {
+export const milestoneKindLabels: Record<MilestoneKind, string> = {
+  info: 'Details',
+  registration: 'Registration',
+  event: 'Event',
+};
+
+export function nextMilestone(season: Season, program: string, accent: string, href: string): Milestone | undefined {
   const { registrations, events, infoReleaseMonth } = season.data;
   if (['archived', 'completed'].includes(season.data.status)) return undefined;
+  const base = { accent, href };
   const open = registrations.find((r) => r.status === 'open');
-  if (open) return { label: `${programShort} registration`, when: open.closesOn ? `open until ${shortDay(open.closesOn)}` : 'open now', accent, href, sort: open.closesOn ?? '0000' };
+  if (open) {
+    const until = open.closesOn ? ` until ${formatDate(open.closesOn)}` : ' now';
+    return { ...base, kind: 'registration', text: `${program} registration open${until}`, short: `Registration open${until}`, sort: open.closesOn ?? '0000' };
+  }
   const win = registrations.find((r) => r.opensOn);
-  if (win?.opensOn) return { label: `${programShort} registration`, when: win.closesOn ? shortRange(win.opensOn, win.closesOn) : shortDay(win.opensOn), accent, href, sort: win.opensOn };
+  if (win?.opensOn) {
+    const when = win.closesOn ? formatRange(win.opensOn, win.closesOn) : `opens ${formatDate(win.opensOn)}`;
+    return { ...base, kind: 'registration', text: `${program} registration, ${when}`, short: `Registration · ${when}`, sort: win.opensOn };
+  }
   const dated = events.find((e) => e.date || e.startDate);
   if (dated) {
-    const when = dated.startDate && dated.endDate ? shortRange(dated.startDate, dated.endDate) : shortDay(dated.date!);
-    return { label: programShort === dated.label ? programShort : `${programShort}`, when, accent, href, sort: dated.date ?? dated.startDate! };
+    const when = dated.startDate && dated.endDate ? formatRange(dated.startDate, dated.endDate) : formatDate(dated.date!);
+    return { ...base, kind: 'event', text: `${program}, ${when}`, short: `${dated.label} · ${when}`, sort: dated.date ?? dated.startDate! };
   }
-  if (infoReleaseMonth) return { label: `${programShort} details`, when: monthName(infoReleaseMonth), accent, href, sort: `${infoReleaseMonth}-00` };
+  if (infoReleaseMonth) {
+    const when = formatMonth(infoReleaseMonth);
+    return { ...base, kind: 'info', text: `${program} details expected in ${when}`, short: `Details expected in ${when}`, sort: `${infoReleaseMonth}-00` };
+  }
   const monthOnly = events.find((e) => e.month);
-  if (monthOnly?.month) return { label: `${programShort} ${monthOnly.label.toLowerCase()}`, when: monthName(monthOnly.month), accent, href, sort: `${monthOnly.month}-00` };
+  if (monthOnly?.month) {
+    const when = formatMonth(monthOnly.month);
+    return { ...base, kind: 'event', text: `${program} ${monthOnly.label.toLowerCase()}, ${when}`, short: `${monthOnly.label} · ${when}`, sort: `${monthOnly.month}-00` };
+  }
   return undefined;
 }

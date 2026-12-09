@@ -26,10 +26,10 @@ const opportunities = [
   },
   {
     id: 'summer',
-    title: 'High school summer internship (SEAP)',
+    title: 'Navy summer internship (SEAP)',
     audience: 'High school students',
     duration: 'Eight weeks in summer',
-    kind: 'External program · Navy SEAP',
+    kind: 'External program · Science and Engineering Apprenticeship Program (SEAP)',
     description: 'Eight weeks learning from Crane personnel in a lab setting through the Navy’s Science and Engineering Apprenticeship Program.',
     actions: [seap, seapInfo],
     scene: '7-3',
@@ -39,7 +39,7 @@ const opportunities = [
     title: 'SMART Scholarship',
     audience: 'College-bound and current STEM students',
     duration: 'Through degree completion',
-    kind: 'External program · Department of Defense',
+    kind: 'External program · Science, Mathematics, and Research for Transformation (SMART), Department of Defense',
     description: 'Tuition, a stipend, summer internships and civilian employment with the Department of Defense after graduation.',
     actions: [smart],
     scene: '7-4',
@@ -51,7 +51,7 @@ const opportunities = [
   <ProgramHero eyebrow="For students · high school and beyond" title="Work with a mentor" lead="Paid experience alongside Crane engineers and scientists, from a semester in high school to a scholarship that carries through college." accent={accent} icon={icon} scene={program.data.heroScene}>
     <div class="button-row" slot="actions">
       <a class="button" href="#in-school">In-school internship</a>
-      <a class="button button--secondary" href="#summer">Summer (SEAP)</a>
+      <a class="button button--secondary" href="#summer">Summer internship</a>
       <a class="button button--secondary" href="#smart">SMART Scholarship</a>
     </div>
   </ProgramHero>

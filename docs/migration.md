@@ -154,6 +154,7 @@ Every routine is: edit JSON, run `npm run build` locally (or let CI run it), rev
 ## Release checklist
 
 - [ ] Fresh clone builds with `npm ci && npm test` on the pinned Node version.
+- [ ] `npm run check:routes -- <live origin>` passes after the deploy, and the header links open from the live home page.
 - [ ] Every route opens directly and through navigation; `#middle-school` and `#high-school` land on their sections.
 - [ ] `/404` renders and the host returns it for unknown paths.
 - [ ] Changed-path redirects resolve; canonical URLs and `sitemap-index.xml` use the production host.

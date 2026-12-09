@@ -6,12 +6,15 @@ import GearChip from '@components/GearChip.astro';
 import Scene from '@components/Scene.astro';
 import Icon from '@components/Icon.astro';
 import { audienceGroups, processSteps, site } from '@data/site';
-import { featuredSeason, nextMilestone, type Milestone } from '@lib/seasons';
+import { featuredSeason, milestoneKindLabels, nextMilestone, type Milestone } from '@lib/seasons';
 
 const programs = (await getCollection('programs', ({ data }) => data.status === 'published')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 const seasons = await getCollection('seasons');
+const latestIssue = (await getCollection('newsletter', ({ data }) => data.status === 'published')).sort((a, b) =>
+  b.data.month.localeCompare(a.data.month),
+)[0];
 
 const milestones: Milestone[] = programs
   .map((p) => {
@@ -29,9 +32,9 @@ const cardStatus = (id: string) => milestones.find((m) => m.href === programs.fi
     <div class="home-hero__text">
       <div class="home-hero__inner">
         <p class="label home-hero__eyebrow">K–12 STEM outreach · NSWC Crane</p>
-        <h1>Build it. Test it. Make it better.</h1>
+        <h1><span class="home-hero__line">Build it. Test it.</span> <span class="home-hero__line">Make it better.</span></h1>
         <p class="home-hero__lead">
-          Equipment, field trips, camps and competitions for Indiana students and educators.
+          Borrow STEM equipment, bring your class to NSWC Crane, or find a camp or competition in southern Indiana.
         </p>
         <div class="button-row">
           <a class="button button--gold" href="#educators">For educators</a>
@@ -40,7 +43,7 @@ const cardStatus = (id: string) => milestones.find((m) => m.href === programs.fi
       </div>
     </div>
     <div class="home-hero__art">
-      <Scene id="5-2" loading="eager" sizes="(min-width: 56rem) 50vw, 100vw" />
+      <Scene id="2-2" loading="eager" sizes="(min-width: 56rem) 50vw, 100vw" />
     </div>
   </section>
 
@@ -53,8 +56,8 @@ const cardStatus = (id: string) => milestones.find((m) => m.href === programs.fi
             {milestones.map((m) => (
               <li class={`accent-${m.accent}`}>
                 <a href={m.href}>
-                  <span class="coming-up__dot" aria-hidden="true"></span>
-                  {m.label} · {m.when}
+                  <span class="coming-up__kind">{milestoneKindLabels[m.kind]}</span>
+                  <span>{m.text}</span>
                 </a>
               </li>
             ))}
@@ -83,7 +86,7 @@ const cardStatus = (id: string) => milestones.find((m) => m.href === programs.fi
             <div class="grid grid--4">
               {cards.map((program) => {
                 const m = cardStatus(program.id);
-                return <ProgramCard program={program} status={m ? `${m.label} · ${m.when}` : undefined} />;
+                return <ProgramCard program={program} status={m?.short} />;
               })}
             </div>
           </div>
@@ -97,7 +100,7 @@ const cardStatus = (id: string) => milestones.find((m) => m.href === programs.fi
       <div>
         <p class="label">How every program works</p>
         <h2 id="process-heading">The engineering design process</h2>
-        <p class="lead">Five steps, five colors. Every kid can engineer: we celebrate attempts, not just winners.</p>
+        <p class="lead">Five steps, five colors. From testing buoyant boats on a field trip to improving a bridge design in the Design Challenge, students use these steps to make their ideas better.</p>
         <ol class="process-steps">
           {processSteps.map((s) => (
             <li class={`accent-${s.accent}`}>
@@ -120,9 +123,16 @@ const cardStatus = (id: string) => milestones.find((m) => m.href === programs.fi
         <p class="label subscribe-band__label">The Crew newsletter</p>
         <h2 id="subscribe-heading">Dates, registration windows and classroom resources, once a month.</h2>
       </div>
-      <div class="button-row">
-        <a class="button button--gold" href={site.newsletterSignup} rel="noopener">Subscribe</a>
-        <a class="button button--on-navy" href="/newsletter">Read the latest issue</a>
+      <div class="subscribe-band__actions">
+        <div class="button-row">
+          <a class="button button--gold" href={site.newsletterSignup} rel="noopener">Subscribe <Icon name="ext" size={18} /><span class="visually-hidden"> (Google Forms)</span></a>
+          {latestIssue ? (
+            <a class="button button--on-navy" href={latestIssue.data.url} rel="noopener">Read the latest issue <Icon name="ext" size={18} /><span class="visually-hidden"> ({latestIssue.data.title}, opens on another site)</span></a>
+          ) : (
+            <a class="button button--on-navy" href="/newsletter">About the newsletter</a>
+          )}
+        </div>
+        <p class="subscribe-band__more"><a href="/newsletter">All issues and who it is for <Icon name="arrow" size={16} /></a></p>
       </div>
     </div>
   </section>
@@ -155,7 +165,11 @@ const cardStatus = (id: string) => milestones.find((m) => m.href === programs.fi
   .home-hero h1 {
     color: #fff;
     margin-bottom: var(--space-4);
-    max-width: 12ch;
+  }
+
+  /* Keep the kit's deliberate two-line break: each half stays on one line. */
+  .home-hero__line {
+    display: inline-block;
   }
 
   .home-hero__lead {
@@ -230,11 +244,16 @@ const cardStatus = (id: string) => milestones.find((m) => m.href === programs.fi
     text-decoration: underline;
   }
 
-  .coming-up__dot {
-    width: 0.6em;
-    height: 0.6em;
-    border-radius: 50%;
+  .coming-up__kind {
+    font-size: var(--text-xs);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--on-accent);
     background: var(--accent);
+    border-radius: 999px;
+    padding: 0.15em 0.6em;
+    white-space: nowrap;
   }
 
   .coming-up__all {
@@ -315,6 +334,18 @@ const cardStatus = (id: string) => milestones.find((m) => m.href === programs.fi
   .subscribe-band__label {
     color: var(--sky);
     margin-bottom: var(--space-2);
+  }
+
+  .subscribe-band__more {
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-sm);
+  }
+
+  .subscribe-band__more a {
+    color: #d7e0ee;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
   }
 
   @media (min-width: 56rem) {

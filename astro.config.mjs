@@ -26,13 +26,15 @@ export default defineConfig({
   site,
   output: 'static',
   trailingSlash: 'never',
-  build: { format: 'file' },
+  // Directory output (route/index.html) is served correctly by every static host.
+  // Vercel's clean-URL and trailing-slash behaviour is pinned in vercel.json.
+  build: { format: 'directory' },
   redirects: legacyRedirects,
   integrations: [
     sitemap({
       // Redirect stubs and the 404 page do not belong in the sitemap.
       filter: (page) => {
-        const path = new URL(page).pathname.replace(/\.html$/, '');
+        const path = new URL(page).pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
         return !(path in legacyRedirects) && path !== '/404';
       },
     }),

@@ -56,8 +56,16 @@ an S3 bucket). Configure the host with:
 - Node version: 22 (read from `.nvmrc` on most hosts)
 - Environment: `SITE_URL` for production, `PUBLIC_ROBOTS_NOINDEX=true` for previews
 
-Redirects for the old Canva paths are generated as HTML redirect pages by Astro (see `astro.config.mjs`). If
-the host supports real 301 rules, mirror them there as well; `docs/migration.md` lists the mapping.
+Pages are built as `route/index.html` and served without a trailing slash. `vercel.json` pins that behaviour on
+Vercel (`cleanUrls`, `trailingSlash: false`) and carries real 301 rules for the old Canva paths; Astro also emits
+HTML redirect pages for them so other hosts still work. `docs/migration.md` lists the mapping.
+
+After every deploy, run the route check against the live origin. It visits every page with and without a
+trailing slash, follows each legacy redirect, and confirms unknown paths return 404:
+
+```bash
+npm run check:routes -- https://your-production-host
+```
 
 ## Repository layout
 
