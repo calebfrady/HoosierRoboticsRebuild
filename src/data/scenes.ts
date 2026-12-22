@@ -1,6 +1,6 @@
 /**
  * Brand illustration library (Brand Kit §06). One editorial style, one accent per scene.
- * Files live in public/images/scenes/<id>.webp (1200w) and <id>-640.webp.
+ * Files live in public/images/scenes/<id>.svg: the kit's SVG edition (vector, 1200-unit viewBox, no embedded rasters).
  * Alt text describes the scene; headings and dates stay as live HTML, never baked into art.
  */
 export type Scene = { id: string; title: string; alt: string; width: number; height: number };

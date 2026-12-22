@@ -74,9 +74,9 @@ astro.config.mjs        site URL, redirects, sitemap
 public/
   favicon.svg           simplified Crew Badge (no color ring) for small sizes
   robots.txt            copied as-is; update the Sitemap line with the production host
-  images/brand/         crew-badge.svg, crew-badge-reversed.svg, process-wheel.png,
-                        eit-badge.png, og-default.png, apple-touch-icon.png
-  images/scenes/        the illustration library: <id>.webp (1200w) and <id>-640.webp
+  images/brand/         crew-badge.svg, crew-badge-reversed.svg, process-wheel.svg,
+                        eit-badge.svg, og-default.png, apple-touch-icon.png
+  images/scenes/        the illustration library: <id>.svg (vector originals, 1-1 through 7-5)
 scripts/
   validate-content.mjs  cross-record content checks (runs before every build)
   brand-images.mjs      regenerates og-default.png and apple-touch-icon.png
@@ -125,8 +125,9 @@ maintainer never needs the kit open to make an on-brand change.
   closing line. It appears nowhere else.
 - **Illustrations.** `<Scene id="3-2" />` places an illustration from the library in `public/images/scenes/`
   with its alt text from `src/data/scenes.ts`. Scene ids follow the kit's board numbering (`1-1` through
-  `7-5`). Each program hero uses the scene named in its `heroScene` field; the build fails if the file is
-  missing.
+  `7-5`). The files are the kit's SVG edition, minified with svgo (`npx svgo --multipass` keeping the
+  viewBox), so they stay sharp at any size and need no srcset. Each program hero uses the scene named in its
+  `heroScene` field; the build fails if the file is missing.
 - **Writing.** Dates render as "April 8, 2027", times as "9 a.m.–2 p.m. (Indianapolis)", and month-only
   announcements as the month name alone. The helpers in `src/lib/dates.ts` produce these formats; do not
   hand-format dates in templates.

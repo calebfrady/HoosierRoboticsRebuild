@@ -144,9 +144,7 @@ const scenesDir = new URL('../public/images/scenes/', import.meta.url);
 for (const p of programs) {
   const id = p.data.heroScene;
   if (!id) continue;
-  for (const name of [`${id}.webp`, `${id}-640.webp`]) {
-    if (!existsSync(new URL(name, scenesDir))) fail(`programs/${p.id}: heroScene ${id} has no file public/images/scenes/${name}`);
-  }
+  if (!existsSync(new URL(`${id}.svg`, scenesDir))) fail(`programs/${p.id}: heroScene ${id} has no file public/images/scenes/${id}.svg`);
 }
 
 const counts = { programs, seasons, activities, results, newsletter, contacts, resources };

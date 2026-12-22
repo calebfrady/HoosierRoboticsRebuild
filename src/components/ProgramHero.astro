@@ -20,7 +20,7 @@ interface Props {
 }
 
 const { eyebrow, title, lead, accent = 'navy', icon, status, scene, graphic } = Astro.props;
-const graphicSrc = graphic === 'wheel' ? '/images/brand/process-wheel.png' : graphic === 'eit' ? '/images/brand/eit-badge.png' : undefined;
+const graphicSrc = graphic === 'wheel' ? '/images/brand/process-wheel.svg' : graphic === 'eit' ? '/images/brand/eit-badge.svg' : undefined;
 const graphicAlt =
   graphic === 'wheel'
     ? 'Engineering design process wheel: Ask, Research, Plan, Create, Improve. Problems today, brighter tomorrows.'

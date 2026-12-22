@@ -6,19 +6,18 @@ interface Props {
   /** Override the library alt text; pass "" for a purely decorative use. */
   alt?: string;
   loading?: 'lazy' | 'eager';
+  /** Kept for call-site compatibility; SVGs scale without a srcset. */
   sizes?: string;
   class?: string;
 }
 
-const { id, alt, loading = 'lazy', sizes = '(min-width: 56rem) 50vw, 100vw', class: className } = Astro.props;
+const { id, alt, loading = 'lazy', class: className } = Astro.props;
 const s = scene(id);
 ---
 
 <figure class:list={['scene', className]}>
   <img
-    src={`/images/scenes/${s.id}.webp`}
-    srcset={`/images/scenes/${s.id}-640.webp 640w, /images/scenes/${s.id}.webp 1200w`}
-    sizes={sizes}
+    src={`/images/scenes/${s.id}.svg`}
     width={s.width}
     height={s.height}
     alt={alt ?? s.alt}

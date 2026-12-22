@@ -53,8 +53,8 @@ These had no Canva equivalent. They exist because the kit's site templates call 
 | Program marks and 20 line icons | `src/components/GearChip.astro`, `src/components/Icon.astro` |
 | Rule of one (program color) | `accent` field on each record in `src/content/programs/` |
 | Process stripe | `src/components/ProcessStripe.astro`, used by Header and Footer only |
-| Engineering design process wheel, Engineer in Training badge | `public/images/brand/process-wheel.png`, `eit-badge.png` |
-| Illustration library (boards 1 to 7) | `public/images/scenes/`, catalogued in `src/data/scenes.ts` |
+| Engineering design process wheel, Engineer in Training badge | `public/images/brand/process-wheel.svg`, `eit-badge.svg` (kit SVG edition, page backgrounds removed so they sit on navy) |
+| Illustration library (boards 1 to 7) | `public/images/scenes/<id>.svg` (kit SVG edition, December 2026), catalogued in `src/data/scenes.ts` |
 | Page templates (home, program, dates, contact) | `src/pages/*.astro` with `ProgramHero`, `ProgramCard`, `EventDates`, `RegistrationAction` |
 | Writing rules (dates, times, months) | `src/lib/dates.ts` |
 | Share image and touch icon | `scripts/brand-images.mjs` output in `public/images/brand/` |
@@ -64,8 +64,8 @@ These had no Canva equivalent. They exist because the kit's site templates call 
 Items the content owner must confirm. Each one maps to a record or field in `src/content` or `src/data/site.ts`.
 
 ### Identity and hosting
-- The kit's own open items: formal approval of the name "Hoosier Robotics" and the Crew Badge for public use, and original vector files for the badge, the process wheel and the Engineer in Training badge. The badge in `public/images/brand/` was rebuilt from the kit's geometry; the wheel and EIT badge are raster crops from the kit PDF and should be replaced with the originals when supplied.
-- Illustrations in `public/images/scenes/` were extracted from the kit PDF. Confirm the asset register (source, license, usage rights) before launch; replace any scene the register does not cover.
+- The kit's own open items: formal approval of the name "Hoosier Robotics" and the Crew Badge for public use. The Crew Badge in `public/images/brand/` was rebuilt from the kit's geometry; the process wheel and Engineer in Training badge are now the vector files from the kit's SVG edition.
+- Illustrations in `public/images/scenes/` are the kit's SVG edition (vector reconstructions of the kit's scenes, per its README). Confirm the asset register (source, license, usage rights) before launch; replace any scene the register does not cover.
 - The kit's illustrated scenes show no real students. Keep it that way: youth names and photos require a signed release and are not part of this build.
 - Production hostname (`SITE_URL`, `public/robots.txt`) and hosting owner with rollback access.
 - Link previews use `public/images/brand/og-default.png` (navy, reversed badge, tagline). Approve it or regenerate with `npm run brand:images` after changes.
@@ -142,7 +142,7 @@ Every routine is: edit JSON, run `npm run build` locally (or let CI run it), rev
 
 ### Add a program image
 1. Prefer a scene from the illustration library: set `heroScene` on the program record to a board id such as `"3-2"`, or place `<Scene id="3-2" />` in the page. Alt text comes from `src/data/scenes.ts`.
-2. For a new illustration, add `<id>.webp` (1200px wide) and `<id>-640.webp` to `public/images/scenes/`, add its title, alt and dimensions to `src/data/scenes.ts`, and record its source in the asset register.
+2. For a new illustration, add `<id>.svg` (1200-unit-wide viewBox, no embedded rasters or fonts, run through svgo) to `public/images/scenes/`, add its title, alt and dimensions to `src/data/scenes.ts`, and record its source in the asset register.
 3. For a photograph, place it in `public/images/<program>/` and reference it from the program record: `"art": { "src": "/images/...", "alt": "...", "approved": true }`. Use an empty `alt` for decorative artwork and a description for informative images.
 
 ### Keep a page on brand
